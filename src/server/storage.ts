@@ -1,9 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
-
-const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
+const projectRoot = process.cwd();
 const catalogId = 0x50524652;
 const runtimeId = 0x50525654;
 
@@ -48,8 +46,37 @@ export function openRuntime(directory = join(projectRoot, '.runtime')) {
         PRAGMA application_id = ${runtimeId};
         PRAGMA user_version = 1;
       `);
-    } else if (id !== runtimeId || version !== 1) {
+    } else if (id !== runtimeId || (version !== 1 && version !== 2)) {
       throw new Error('Unrecognized private database or unsupported schema version.');
+    }
+    if (version !== 2) {
+      db.exec(`
+        CREATE TABLE application (
+          id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, project_id TEXT NOT NULL,
+          company_id TEXT NOT NULL, founder_id TEXT NOT NULL, role_id TEXT NOT NULL,
+          stage TEXT NOT NULL DEFAULT 'shortlist'
+            CHECK(stage IN ('shortlist','preparing','applied','conversation','closed')),
+          revision INTEGER NOT NULL DEFAULT 1, subject TEXT, body TEXT, draft_evidence TEXT,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE(profile_id, company_id, founder_id, role_id),
+          FOREIGN KEY(profile_id,project_id) REFERENCES project(profile_id,id)
+        ) STRICT;
+        CREATE TABLE movement (
+          id INTEGER PRIMARY KEY, application_id TEXT NOT NULL REFERENCES application(id),
+          stage TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) STRICT;
+        CREATE TABLE delivery (
+          id TEXT PRIMARY KEY, application_id TEXT NOT NULL REFERENCES application(id),
+          draft_hash TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('capture','smtp')),
+          recipient TEXT NOT NULL, intended_founder TEXT NOT NULL, message_id TEXT NOT NULL, reconciliation TEXT,
+          status TEXT NOT NULL CHECK(status IN ('unknown','captured','sent','failed')),
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) STRICT;
+        CREATE UNIQUE INDEX one_dispatch ON delivery(application_id, draft_hash, mode)
+          WHERE status <> 'failed';
+        CREATE INDEX moves_by_card ON movement(application_id,id);
+        PRAGMA user_version = 2;
+      `);
     }
     db.exec('COMMIT');
     return db;

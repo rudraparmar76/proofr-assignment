@@ -38,7 +38,9 @@ Phase 1 was verified on 5 December 2026 against seed commit `7921cf9`. Checked i
 - [ ] A closed internship remains inspectable but is excluded from open-role results. A company with no researched listing can still appear for exploration.
 - [ ] Switch between two résumé projects, save, reopen and draft. Verify the draft follows the saved choice. Skip and Undo work by touch and keyboard.
 - [ ] Change a contributing fact; the old approval expires. Unsupported metrics or individual ownership do not appear. Manual drafting works if the LLM hits quota.
-- [ ] Test server-side recipient enforcement, repeat clicks, refresh, ambiguous transport failure and wrong client-supplied recipient. Inspect one actual self-test receipt. Never exercise founder addresses.
+- [x] Persist the selected founder and project, manual Kanban moves and local self-test attempts in the private store. Reopening the store restores the stage and movement history.
+- [x] Test fixed envelope and message recipients, rejected recipient overrides, concurrent sends, retry after rejection and duplicate suppression after an ambiguous result. Inspect a locally captured email.
+- [ ] Inspect one actual self-test in the applicant's inbox and compare its Message-ID with the stored attempt. Never exercise founder addresses.
 - [x] Open the research catalog read-only, rebuild it and confirm the private runtime database containing the sample profile and projects stays byte-for-byte intact.
 - [x] Verify Git ignores the runtime database, local configuration and private résumé folder.
 - [ ] Rebuild while a saved draft exists and confirm the draft survives. Inspect the final submission artifacts for secrets, actual CVs and identifying participant notes.
