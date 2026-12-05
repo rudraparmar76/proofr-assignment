@@ -1,0 +1,10 @@
+{
+  "name": "proofr-outreach",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "setup": "node scripts/setup.ts",
+    "test": "node --test tests/storage.test.ts"
+  }
+}

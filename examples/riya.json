@@ -1,0 +1,25 @@
+{
+  "id": "sample-riya",
+  "name": "Riya",
+  "label": "Fictional sample candidate",
+  "track": "engineering",
+  "location": "India",
+  "workMode": "remote",
+  "projects": [
+    {
+      "id": "battery-dashboard",
+      "name": "Battery anomaly dashboard",
+      "contribution": "I wrote the Python parser for simulated pack telemetry and graphed temperature excursions against charge cycles."
+    },
+    {
+      "id": "payments-reconciliation",
+      "name": "Payments reconciliation tool",
+      "contribution": "I built the TypeScript API that matches invoice rows with payment exports and flags unmatched entries for review."
+    },
+    {
+      "id": "campus-events",
+      "name": "Campus event app",
+      "contribution": "I implemented the registration form and waitlist updates for our team's campus event app."
+    }
+  ]
+}
