@@ -9,6 +9,7 @@ import { confirmProfile,deletePersonal,personalId } from '../src/server/profile.
 import { readBoard,updateBoard,cardDetails } from '../src/server/board.js';
 import { extractFacts } from '../src/server/intake.js';
 import { roleFits } from '../src/server/matching.js';
+import {anyFilters,shortlistResults} from '../src/discovery.js';
 
 function workspace(t){
   const dir=mkdtempSync(join(tmpdir(),'proofr-matches-'));
@@ -17,6 +18,26 @@ function workspace(t){
   t.after(()=>{db.close();catalog.close();rmSync(dir,{recursive:true,force:true});});
   return {db,catalog};
 }
+test('search ranks across the full pool and filtered saves preserve profile defaults',t=>{
+  const {db,catalog}=workspace(t);
+  const board=readBoard(db,catalog),filters={...anyFilters,query:'razorpay'};
+  const matches=shortlistResults(board.pool.explore,filters);
+  assert.equal(matches[0].companyId,'razorpay');
+  const chosen=matches[0];
+  const id=updateBoard(db,catalog,{action:'save',companyId:chosen.companyId,founderId:chosen.founderId,roleId:'',filters});
+  assert.equal(cardDetails(db,catalog,id).match.companyId,'razorpay');
+  assert.deepEqual(readBoard(db,catalog).profile,board.profile);
+  db.prepare("UPDATE profile SET location='Canada' WHERE id=?").run(sample.id);
+  const changed=readBoard(db,catalog);
+  assert.equal(changed.results.listed.length,0);
+  if(changed.pool.listed.some(m=>m.companyId==='pradrix')){
+    const listingFilters={...anyFilters,query:'pradrix',track:'engineering',work_mode:'remote',location:'India'};
+    const listed=shortlistResults(changed.pool.listed,listingFilters)[0];
+    const saved=updateBoard(db,catalog,{action:'save',companyId:listed.companyId,founderId:listed.founderId,roleId:listed.roleId,filters:listingFilters});
+    assert.ok(cardDetails(db,catalog,saved).match.eligible);
+    assert.equal(readBoard(db,catalog).profile.location,'Canada');
+  }
+});
 test('confirmed sample ranks the battery CTO independently of a current engineering opening',t=>{
   const {db,catalog}=workspace(t);
   const {profile,results}=readBoard(db,catalog);

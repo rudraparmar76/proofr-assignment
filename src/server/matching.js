@@ -1,4 +1,5 @@
 import { projectsFor } from './profile.js';
+import { anyFilters,filtersFor,inSearch,shortlistResults } from '../discovery.js';
 
 // Each term group describes one concept. Matches on both sides must come from stored facts.
 const domains = [
@@ -23,20 +24,11 @@ const skills = [
   ['partnerships',/\bpartnerships?\b/i],['AI development',/\b(ai|machine learning)\b/i]
 ];
 function shared(groups,a,b){return groups.find(([,pattern])=>pattern.test(a) && pattern.test(b));}
-const indiaCities = ['mumbai','chennai','bengaluru','bangalore','jalandhar'];
 export function roleFits(role,p,projects) {
-  if(!role || role.display_status!=='Open internship listed' || role.track!==p.track) return false;
+  if(!role || role.display_status!=='Open internship listed') return false;
   if(projects && /typescript or javascript project required/i.test(role.conditions) &&
      !projects.some(project=>/\b(typescript|javascript)\b/i.test(project.name+' '+project.contribution))) return false;
-  if(p.work_mode!=='any' && p.work_mode!==role.work_mode) return false;
-  if(p.paid_only && !/\b(paid|stipend)\b/i.test(role.conditions)) return false;
-  const area=p.location.trim().toLowerCase().replace('bangalore','bengaluru');
-  const where=role.location.toLowerCase().replace('bangalore','bengaluru');
-  if(!area) return true;
-  if(role.work_mode==='remote' && /unspecified|unknown/.test(where)) return false;
-  if(where===area || /worldwide|global remote/.test(where)) return true;
-  if(area==='india' && role.work_mode!=='remote') return indiaCities.some(city=>where.includes(city));
-  return indiaCities.includes(area) && role.work_mode==='remote' && where==='india';
+  return inSearch({role},filtersFor(p));
 }
 
 export function loadCatalog(catalog) {
@@ -81,23 +73,27 @@ function order(a,b) {
     a.companyId.localeCompare(b.companyId) || a.founderId.localeCompare(b.founderId) ||
     a.roleId.localeCompare(b.roleId) || a.projectId.localeCompare(b.projectId);
 }
-export function recommendations(db,catalog,p) {
+export function discoveryPool(db,catalog,p) {
   const data=loadCatalog(catalog), projects=projectsFor(db,p.id);
-  const ranked={listed:[],explore:[]};
+  const ranked={listed:[],explore:[],catalog:[]};
   for(const f of data.founders){
-    const eligible=data.roles.filter(r=>r.company_id===f.companyId && roleFits(r,p,projects));
-    for(const role of [null,...eligible]){
+    for(const role of [null,...data.roles.filter(r=>r.company_id===f.companyId)]){
       const match=describe(data,f,role,p);
       const options=projects.map(project=>({...fit(match,project,p),projectId:project.id}));
-      for(const option of options.filter(o=>o.score>0)){
-        const evidenceDate=[match.reviewed,match.founderReviewed,role?.reviewed_on||match.reviewed].sort()[0];
-        ranked[role?'listed':'explore'].push({...match,...option,evidenceDate,options});
-      }
+      const best=options.sort((a,b)=>b.score-a.score || a.projectId.localeCompare(b.projectId))[0];
+      if(!best)continue;
+      const evidenceDate=[match.reviewed,match.founderReviewed,role?.reviewed_on||match.reviewed].sort()[0];
+      const entry={...match,...best,evidenceDate,options};
+      if(role)ranked.catalog.push(entry);
+      if(best.score && (!role || roleFits(role,{...p,...anyFilters,paid_only:false},projects)))
+        ranked[role?'listed':'explore'].push(entry);
     }
   }
   for(const mode of Object.keys(ranked)){
-    const seen=new Set();
-    ranked[mode]=ranked[mode].sort(order).filter(r=>!seen.has(r.companyId) && seen.add(r.companyId)).slice(0,3);
+    ranked[mode].sort(order);
   }
   return ranked;
+}
+export function recommendations(db,catalog,p,filters=filtersFor(p),pool=discoveryPool(db,catalog,p)){
+  return {listed:shortlistResults(pool.listed,filters),explore:shortlistResults(pool.explore,filters)};
 }

@@ -1,32 +1,88 @@
 'use client';
 import {useRef,useState} from 'react';
+import {anyFilters,filtersFor,inSearch,locationFits,payStatus,shortlistResults} from '../src/discovery.js';
+import {Evidence,ListingStatus,RoleFacts,readable} from './opportunity-evidence.jsx';
 export function RouteLink({route}) {
   if(!route)return <span className="meta">No application route established.</span>;
   const email=route.kind.endsWith('_email');
   return <a href={email?'mailto:'+route.destination:route.destination} target="_blank" rel="noreferrer">{route.purpose} ↗</a>;
 }
-export default function Matches({data,act,busy,edit,openCard}){
-  const [mode,setMode]=useState('explore'),[choices,setChoices]=useState({});
+function SelectFilter({label,value,onChange,options,any='Any'}){
+  return <label>{label}<select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}><option value="any">{any}</option>
+    {options.map(v=><option key={v} value={v}>{readable(v)}</option>)}</select></label>;
+}
+function profileComparison(role,profile){
+  if(role.display_status!=='Open internship listed')return role.display_status==='Listing closed'?'This role is closed.':'Its opening needs a fresh source check.';
+  if(role.track!==profile.track)return 'You selected '+readable(profile.track)+'. This role is in '+readable(role.track)+'.';
+  if(profile.work_mode!=='any' && profile.work_mode!==role.work_mode)return 'Your preferred work mode is '+profile.work_mode+'.';
+  if(!locationFits(role,profile.location))return 'Eligibility in '+profile.location+' is unconfirmed for this role.';
+  if(profile.paid_only && payStatus(role)!=='paid')return 'Your profile requires documented pay.';
+  return 'Meets your track, work mode, location and pay preferences.';
+}
+function CatalogCard({match,projects,profile}){
+  const role=match.role;
+  const project=projects.find(p=>p.id===match.projectId);
+  return <article className="catalog-card"><header><span className="company-label">{match.company}</span><ListingStatus role={role}/></header>
+    <h3>{role.title}</h3><RoleFacts role={role}/><p>{role.conditions}</p>
+    <div className="profile-comparison"><strong>Your preferences</strong><p>{profileComparison(role,profile)}</p></div>
+    <div className="catalog-source"><a href={role.url} target="_blank" rel="noreferrer">Read employer listing ↗</a><small>Checked {role.reviewed_on}</small></div>
+    <details><summary>Founder and project fit · {match.score}/4</summary>
+      <Evidence match={match} option={match} project={project}/></details>
+  </article>;
+}
+export default function Matches({data,act,busy,openCard,view,setView}){
+  const [choices,setChoices]=useState({});
   const p=data.profile;
+  const mode=view.mode||'explore';
+  const setMode=mode=>setView({...view,mode});
+  const catalog=mode==='catalog';
+  const defaults=mode==='listed'?filtersFor(p):anyFilters;
+  const filters={...defaults,...view[mode],query:view.query||''};
+  const setFilter=(key,value)=>setView({...view,[mode]:{...view[mode],[key]:value}});
+  const reset=()=>setView({...view,[mode]:{},query:''});
+  const matches=catalog?[]:shortlistResults(data.pool[mode],filters);
+  const catalogItems=data.pool.catalog.filter(m=>inSearch(m,filters));
+  const uniqueRoles=new Map();
+  for(const m of catalogItems){
+    const key=m.companyId+'/'+m.roleId;
+    if(!uniqueRoles.has(key))uniqueRoles.set(key,m);
+  }
+  const listings=[...uniqueRoles.values()].sort((a,b)=>a.company.localeCompare(b.company)||a.role.title.localeCompare(b.role.title));
+  const themes=[...new Set([...data.pool.explore,...data.pool.catalog].map(m=>m.theme))].sort();
+  const tracks=[...new Set(data.catalogRoles.map(r=>r.track))].sort();
   const touch=useRef(null);
   const current=data.reviews.filter(r=>mode==='listed'?r.role_id:!r.role_id);
   const last=current.find(r=>!r.application_id || data.cards.some(c=>c.id===r.application_id && c.revision===1 && !c.body && !c.deliveries.length));
-  const visible=data.results[mode].filter(m=>!current.some(r=>r.company_id===m.companyId && r.founder_id===m.founderId && r.role_id===m.roleId));
-  return <div className="detail"><h2>{p.name}’s matches</h2><p>{p.goal} · {p.track.replace('_',' ')} · {p.work_mode} · {p.location||'Any location'}</p>
-    <div className="actions">{[['explore','Explore founders'],['listed','Listed internships']].map(([key,label])=><button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{label}</button>)}</div>
-    {data.results[mode].length===0 && <p role="status">{mode==='listed'?'No current listing matches both your project evidence and search requirements.':'No sourced overlap was found for these confirmed projects or interests.'} <button onClick={edit}>Edit profile or preferences</button></p>}
-    {last && <div className="review-feedback"><span role="status">{data.results[mode].find(m=>m.companyId===last.company_id)?.company||last.company_id} · {last.application_id?'Saved':'Skipped'}</span>
+  const visible=matches.filter(m=>!current.some(r=>r.company_id===m.companyId && r.founder_id===m.founderId && r.role_id===m.roleId));
+  return <div className="detail discovery"><header className="discovery-title"><h2>Find opportunities</h2><p>Explore founders and internships using {p.name}’s confirmed résumé projects.</p></header>
+    <div className="discovery-tabs">{[['explore','Explore founders'],['listed','Listed internships'],['catalog','View all '+data.catalogRoles.length+' listings']].map(([key,label])=><button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{label}</button>)}</div>
+    <div role="search" aria-label="Opportunity search" className="discovery-search">
+      <label className="query">Search opportunities<input type="search" maxLength={200} value={filters.query} onChange={e=>setView({...view,query:e.target.value})} placeholder="Search company, founder, role or keyword"/></label>
+      <div className="filter-row"><SelectFilter label="Sector" value={filters.theme||'any'} options={themes} any="All sectors" onChange={v=>setFilter('theme',v==='any'?'':v)}/>
+      {mode!=='explore' && <><SelectFilter label="Track" value={filters.track} options={tracks} any="All tracks" onChange={v=>setFilter('track',v)}/>
+        <SelectFilter label="Work mode" value={filters.work_mode} options={['remote','hybrid','onsite','unknown']} onChange={v=>setFilter('work_mode',v)}/>
+        <label>Location<input value={filters.location} maxLength={120} placeholder="Any location" list="discovery-locations" onChange={e=>setFilter('location',e.target.value)}/></label>
+        <datalist id="discovery-locations">{['India','Bengaluru','Chennai','Mumbai'].map(city=><option key={city} value={city}/>)}</datalist>
+        <SelectFilter label="Pay" value={filters.pay} options={['paid','unpaid','unspecified']} onChange={v=>setFilter('pay',v)}/>
+        {catalog && <SelectFilter label="Listing status" value={filters.status} options={[...new Set(data.catalogRoles.map(r=>r.display_status))]} onChange={v=>setFilter('status',v)}/>}</>}
+      <button className="reset-search" onClick={reset}>{mode==='listed'?'Reset to profile':'Clear filters'}</button></div></div>
+    <header className="results-heading"><div><h3>{catalog?'All internship listings':mode==='listed'?'Matching internships':'Founder matches'}</h3>
+      <p>{catalog?'Includes closed roles and roles outside your profile preferences.':mode==='listed'?'Open roles with documented project or interest overlap.':'Founders whose company or work connects to your résumé.'}</p></div>
+      <span role="status">{catalog?listings.length+' of '+data.catalogRoles.length:visible.length+' to review'}</span></header>
+    {catalog && <div className="catalog-grid">{listings.map(m=><CatalogCard key={m.companyId+'/'+m.roleId} match={m} projects={data.projects} profile={p}/>)}</div>}
+    {(catalog?!listings.length:!matches.length) && <p className="empty-search" role="status">{catalog?'No listings match this search.':mode==='listed'?'No current listing matches your search and project evidence.':'No founder matches these terms and your confirmed evidence.'} Try another keyword or broaden a filter.</p>}
+    {!catalog && last && <div className="review-feedback"><span role="status">{data.pool[mode].find(m=>m.companyId===last.company_id)?.company||last.company_id} · {last.application_id?'Saved':'Skipped'}</span>
       {last.application_id && <button onClick={()=>openCard(last.application_id)}>Open card</button>}
       <button disabled={busy} onPointerUp={e=>{if(e.pointerType==='touch')act({action:'undo',reviewId:last.id});}}
         onClick={e=>{if(e.nativeEvent.pointerType!=='touch')act({action:'undo',reviewId:last.id});}}>Undo</button></div>}
-    {!!data.results[mode].length && !visible.length && <p>All matches in this view have been reviewed.</p>}
+    {!!matches.length && !visible.length && <p>All matches in this view have been reviewed.</p>}
     {!!visible.length && <p className="swipe-hint">Swipe right to save or left to skip. You can also use the buttons.</p>}
     <div className="match-grid">{visible.map(m=>{
       const key=[m.companyId,m.founderId,m.roleId].join('/');
       const existing=data.cards.find(c=>c.company_id===m.companyId && c.founder_id===m.founderId && c.role_id===m.roleId);
       const projectId=choices[key]||existing?.project_id||m.projectId;
       const option=m.options.find(o=>o.projectId===projectId);
-      const decide=action=>act({action,companyId:m.companyId,founderId:m.founderId,roleId:m.roleId,projectId});
+      const decide=action=>act({action,companyId:m.companyId,founderId:m.founderId,roleId:m.roleId,projectId,filters});
       return <section className="pick" key={key}
         onTouchStart={e=>{
           touch.current=null;
@@ -37,20 +93,16 @@ export default function Matches({data,act,busy,edit,openCard}){
           if(!start||start.key!==key||busy||e.touches.length)return;
           const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
           if(Math.abs(dx)>=65 && Math.abs(dx)>Math.abs(dy)*1.7)decide(dx>0?'save':'skip');
-        }}><span className="type">{m.role?'Listed internship':'Exploratory'}</span><h3>{m.company}</h3>
-        <p><a href={m.founderSource} target="_blank" rel="noreferrer">{m.founder} · {m.founderRole}</a></p>
-        <label>Résumé project<select value={projectId} onChange={e=>setChoices({...choices,[key]:e.target.value})}>{data.projects.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-        <p><strong>{option.score}/4</strong> · {option.reason}</p><blockquote>{option.candidateFact}</blockquote>
-        <p>{option.companyFact||m.product} <a href={option.evidenceUrl} target="_blank" rel="noreferrer">Evidence ↗</a></p>
-        {option.founderPoint && <p>Founder overlap (+1) · {m.background}</p>}
-        <p>{m.role ? [m.role.title,m.role.display_status,m.role.work_mode,m.role.location,m.role.conditions].join(' · ') : m.hiringNote}</p>
-        <p className="meta">Evidence reviewed {m.evidenceDate}</p><RouteLink route={m.route}/>
+        }}><header className="pick-header"><ListingStatus role={m.role}/><span className="fit-score">Fit {option.score}/4</span></header><h3>{m.company}</h3><p className="pick-subtitle">{m.role?.title||m.theme}</p>
+        <Evidence match={m} option={option} project={data.projects.find(r=>r.id===projectId)}>
+          <label>Résumé project<select value={projectId} onChange={e=>setChoices({...choices,[key]:e.target.value})}>{data.projects.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+        </Evidence>
+        <div className="application-route"><h4>{m.role?'Role and application route':'Hiring evidence'}</h4>
+          {m.role?<><RoleFacts role={m.role}/>{option.companyFact!==m.role.conditions && <p>{m.role.conditions}</p>}</>:<p>{m.hiringNote}</p>}
+          <RouteLink route={m.route}/><small>Checked {m.role?.reviewed_on||m.evidenceDate}</small></div>
         <div className="actions"><button className="primary" disabled={busy} onClick={()=>existing && existing.project_id===projectId?openCard(existing.id):decide(existing?'add':'save')}>
           {existing?(existing.project_id===projectId?'Open card':'Save project choice'):'Save'}</button>
           {!existing && <button disabled={busy} onClick={()=>decide('skip')}>Skip</button>}</div></section>;
     })}</div>
-    {mode==='listed' && <details><summary>Inspect researched listings ({data.catalogRoles.length})</summary>
-      {data.catalogRoles.map(r=><p key={r.url}><a href={r.url} target="_blank" rel="noreferrer">{r.company} · {r.title}</a><br/>
-        {r.display_status} · {r.track.replace('_',' ')} · {r.work_mode} · {r.location}<br/>{r.conditions}</p>)}</details>}
     </div>;
 }

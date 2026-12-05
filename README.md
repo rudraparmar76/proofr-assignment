@@ -22,6 +22,8 @@ To use your own work, choose **Add my résumé** in the workspace selector. Uplo
 
 Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. This is a single-user, loopback-only workspace.
 
+In **Add opportunity**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 10 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
+
 ## Test email
 
 **Optional Gemini drafting.** Set `GEMINI_API_KEY` in the Git-ignored `.env.local` and restart the app. From a saved card, choose **Draft with AI** and inspect the exact fields. Confirming requests a Gemini 3.8 Flash composition. The server validates the cited fields and wording and inserts the confirmed contribution and company fact verbatim. The greeting and signature are added locally. The editor also offers a key-free template. Repeating a request for the same card, model, prompt version and inputs reuses the saved composition. Quotas depend on the API project. Free-tier data terms apply to excerpts shared with Google. [Model pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Data terms](https://ai.google.dev/gemini-api/terms)

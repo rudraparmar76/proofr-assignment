@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 
 import { BoardError, projectsFor, sampleId } from './profile.js';
-import { describe, fit, loadCatalog, recommendations, roleFits } from './matching.js';
+import { describe, discoveryPool, fit, loadCatalog, recommendations, roleFits } from './matching.js';
+import {anyFilters,filtersFor} from '../discovery.js';
 export { BoardError, sampleId };
 export const stages = ['shortlist', 'preparing', 'applied', 'conversation', 'closed'];
 function requireThat(condition, message) {
@@ -26,7 +27,7 @@ export function cardDetails(db,catalog,id,profileId=sampleId) {
   const role=data.roles.find(r=>r.company_id===row.company_id && r.id===row.role_id);
   const match=describe(data,founder,role,p);
   const projects=projectsFor(db,profileId);
-  if(row.role_id) match.eligible=roleFits(role,p,projects);
+  if(row.role_id) match.eligible=roleFits(role,{...p,...JSON.parse(row.search_preferences)},projects);
   const project=projects.find(r=>r.id===row.project_id);
   Object.assign(match,fit(match,project,p));
   const evidence=digest(project,match,p.name,p.goal);
@@ -36,11 +37,12 @@ export function cardDetails(db,catalog,id,profileId=sampleId) {
 }
 export function readBoard(db,catalog,profileId=sampleId) {
   const profile=getProfile(db,profileId);
-  const results=recommendations(db,catalog,profile);
+  const pool=discoveryPool(db,catalog,profile);
+  const results=recommendations(db,catalog,profile,filtersFor(profile),pool);
   const catalogRoles=catalog.prepare(`SELECT c.name AS company,r.title,r.track,r.work_mode,r.location,r.conditions,r.display_status,r.url
     FROM internship_review r JOIN company c ON c.id=r.company_id ORDER BY c.name,r.title`).all();
   const reviews=db.prepare('SELECT * FROM match_review WHERE profile_id=? ORDER BY rowid DESC').all(profileId);
-  return {profile,results,catalogRoles,reviews,hasPersonal:!!db.prepare("SELECT 1 FROM profile WHERE id='personal'").get(),
+  return {profile,results,pool,catalogRoles,reviews,hasPersonal:!!db.prepare("SELECT 1 FROM profile WHERE id='personal'").get(),
     projects:projectsFor(db,profileId),
     cards:db.prepare('SELECT id FROM application WHERE profile_id=? ORDER BY rowid DESC').all(profileId)
       .map(({id})=>cardDetails(db,catalog,id,profileId))};
@@ -60,7 +62,17 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
         db.prepare('DELETE FROM application WHERE id=?').run(card.id);
       }else db.prepare('DELETE FROM match_review WHERE id=?').run(review.id);
     }else if (['add','save','skip'].includes(input.action)) {
-      const results=recommendations(db,catalog,getProfile(db,profileId));
+      const profile=getProfile(db,profileId);
+      const defaults=filtersFor(profile);
+      const filters={...defaults};
+      if(input.filters){
+        for(const key of Object.keys(anyFilters)){
+          const value=input.filters[key];
+          requireThat(typeof value==='string' && value.length<=200,'Choose valid search filters.');
+          filters[key]=value;
+        }
+      }
+      const results=recommendations(db,catalog,profile,filters);
       const pair=[...results.listed,...results.explore].find(m=>m.companyId===input.companyId &&
         (input.founderId===undefined || m.founderId===input.founderId) && (input.roleId===undefined || m.roleId===input.roleId));
       requireThat(pair,'Refresh your recommendations before saving.');
@@ -76,8 +88,13 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
         requireThat(!reviewed,'This match already has a review decision.');
       }
       if (!existing && input.action!=='skip') {
-        db.prepare('INSERT INTO application(id,profile_id,project_id,company_id,founder_id,role_id) VALUES (?,?,?,?,?,?)')
-          .run(id, profileId, projectId, pair.companyId, pair.founderId, pair.roleId);
+        const overrides={};
+        if(pair.roleId){
+          for(const key of ['track','work_mode','location'])if(filters[key]!==defaults[key])overrides[key]=filters[key];
+          if(filters.pay!==defaults.pay)overrides.paid_only=Number(filters.pay==='paid');
+        }
+        db.prepare('INSERT INTO application(id,profile_id,project_id,company_id,founder_id,role_id,search_preferences) VALUES (?,?,?,?,?,?,?)')
+          .run(id, profileId, projectId, pair.companyId, pair.founderId, pair.roleId, JSON.stringify(overrides));
         db.prepare('INSERT INTO movement(application_id,stage) VALUES (?,?)').run(id, 'shortlist');
       } else if(existing && input.projectId) {
         db.prepare('UPDATE application SET project_id=?,revision=revision+1 WHERE id=? AND project_id<>?').run(projectId,id,projectId);

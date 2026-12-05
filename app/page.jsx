@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import ProfileEditor from './profile-editor.jsx';
 import Matches,{RouteLink} from './matches.jsx';
+import {Evidence,RoleFacts} from './opportunity-evidence.jsx';
 
 const lanes = { shortlist:'Shortlisted', preparing:'Preparing', applied:'Applied / contacted', conversation:'In conversation', closed:'Closed' };
 const statuses = { captured:'Captured locally', sent:'Accepted by SMTP', failed:'Delivery failed', unknown:'Outcome unknown' };
@@ -33,16 +34,13 @@ function Details({card,projects,mail,ai,act,busy}) {
   const m = card.match;
   return <div className="detail">
     <div className="identity"><CompanyMark match={m}/><div><span className="type">{kind(m)}</span><h2>{m.company}</h2></div></div>
-    <p>{m.founder} · <a href={m.founderSource} target="_blank" rel="noreferrer">{m.founderRole}</a></p>
-    <p>{m.background}</p>
     <label>Application stage<select disabled={busy} value={card.stage} onChange={e=>run('move',{stage:e.target.value})}>{Object.entries(lanes).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-    <section><h3>Why this team</h3><p>{m.product} <a href={m.source} target="_blank" rel="noreferrer">Company source ↗</a></p>
-      {m.role ? <p><b>{m.role.title}</b> · {m.role.display_status}<br/>{m.role.location} · {m.role.work_mode} · {m.role.conditions}</p> :
-        <p>{m.hiringNote}</p>}
-      <p>{m.reason}{m.score>0 && ` · ${m.score}/4`}</p><RouteLink route={m.route}/>
-    </section>
+    <Evidence match={m} option={m} project={card.project}>
     <label>Résumé project<select disabled={busy || dirty} value={card.project_id} onChange={e=>run('project',{projectId:e.target.value})}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-    <blockquote>{card.project.contribution}</blockquote>
+    </Evidence>
+    <section><h3>{m.role?'Role and application route':'Hiring evidence'}</h3>
+      {m.role ? <><p><strong>{m.role.title}</strong> · {m.role.display_status}</p><RoleFacts role={m.role}/>{m.companyFact!==m.role.conditions && <p>{m.role.conditions}</p>}</> : <p>{m.hiringNote}</p>}
+      <RouteLink route={m.route}/></section>
     <section><h3>Email draft</h3>
       {card.candidateWritten ? <p className="notice">The employer asks for candidate-written application answers. <RouteLink route={m.route}/></p> :
         <div className="ai-tools"><button disabled={busy || dirty} onClick={()=>setPreview(card.evidence)}>Draft with AI</button>
@@ -86,6 +84,8 @@ export default function Board() {
   const [data,setData] = useState(null), [error,setError] = useState(''), [busy,setBusy] = useState(false);
   const [panel,setPanel] = useState(''), [filter,setFilter] = useState('All'), [over,setOver] = useState('');
   const lock = useRef(false);
+  const [searchViews,setSearchViews]=useState({});
+  const viewKey=data?.profile.id+'/'+data?.profile.version;
   const load = useCallback(async(id=localStorage.getItem('proofr-profile')||'sample-riya')=>{
     let res = await fetch('/api/board?profile='+encodeURIComponent(id),{cache:'no-store'});
     if(!res.ok && id==='personal') res=await fetch('/api/board',{cache:'no-store'});
@@ -105,7 +105,7 @@ export default function Board() {
       setData(result);
       localStorage.setItem('proofr-profile',result.profile.id);
       if(input.action==='confirm')setPanel('new');
-      if(input.action==='delete'){setPanel('');setFilter('All');}
+      if(input.action==='delete'){setPanel('');setFilter('All');setSearchViews({});}
       if (input.action==='add') {setFilter('All');setPanel(result.selected);}
       return result;
     } catch(e) {setError(e.message);}
@@ -140,7 +140,8 @@ export default function Board() {
       <ProfileEditor initial={panel==='create'?null:data.profile} projects={panel==='create'?[]:data.projects}
         sample={panel==='profile' && !!data.profile.is_sample} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile},panel==='create'?'personal':data.profile.id)}
         onDelete={()=>act({action:'delete',confirmed:true})}/></Drawer>}
-    {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} edit={()=>setPanel('profile')} openCard={setPanel}/></Drawer>}
+    {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} openCard={setPanel}
+      view={searchViews[viewKey]||{}} setView={view=>setSearchViews(old=>({...old,[viewKey]:view}))}/></Drawer>}
     {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} ai={data.ai} act={act} busy={busy}/></Drawer>}
   </>;
 }
