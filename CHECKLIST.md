@@ -45,7 +45,8 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 - [x] Exclude closed listings from eligible results, retain them in the researched listing details and allow company exploration without an opening.
 - [x] Choose a different existing résumé project and verify that the saved card and draft use the chosen contribution.
 - [x] Verify three-column comparison at desktop width, left/right swipe and tap Undo at mobile width, keyboard Skip/Save/Undo, and opening the saved Kanban card. Tested in Chromium on 6 December 2026.
-- [ ] Change a contributing fact; the old approval expires. Unsupported metrics or individual ownership do not appear. Manual drafting works if the LLM hits quota.
+- [x] Verify current evidence and consent before Gemini composition, cache reuse, rejection of unsupported claims and citations, and preservation of edits during a simulated quota failure or project change. Verify the key-free template and browser preview.
+- [ ] Verify a live Gemini response with the applicant's configured API project. Local adapter tests use a simulated response.
 - [x] Persist the selected founder and project, manual Kanban moves and local self-test attempts in the private store. Reopening the store restores the stage and movement history.
 - [x] In a browser, add an exploratory opportunity, change its stage using the selector and drag-and-drop, save an edited draft, capture one test and refresh. Verify the saved stage, subject and test history. Check filtering and horizontal layout at mobile width.
 - [x] Test fixed envelope and message recipients, rejected recipient overrides, concurrent sends, retry after rejection and duplicate suppression after an ambiguous result. Inspect a locally captured email.

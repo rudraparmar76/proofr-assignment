@@ -103,7 +103,7 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
         const ask = profile.goal==='Discuss relevant work' ? 'Would you be open to a short conversation about related work on your team?' : profile.goal;
         const subject = card.project.name + ' | ' + card.match.company;
         const body = `Hi ${card.match.founder.split(' ')[0]},\n\nI was interested in your team's work: ${card.match.product}\n\nOne project on my résumé is ${card.project.name}. ${card.project.contribution}\n\n${ask}\n\n${profile.name}`;
-        db.prepare('UPDATE application SET subject=?,body=?,draft_evidence=?,revision=revision+1 WHERE id=?')
+        db.prepare("UPDATE application SET subject=?,body=?,draft_evidence=?,draft_method='template',revision=revision+1 WHERE id=?")
           .run(subject, body, card.evidence, id);
       } else if (input.action === 'edit') {
         requireThat(card.body && !card.stale, 'Regenerate the draft using the current evidence first.');

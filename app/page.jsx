@@ -21,11 +21,12 @@ function Drawer({title,close,children}) {
   </dialog>;
 }
 
-function Details({card,projects,mail,act,busy}) {
+function Details({card,projects,mail,ai,act,busy}) {
   const [subject,setSubject] = useState(card.subject || '');
   const [body,setBody] = useState(card.body || '');
   const [showHistory,setShowHistory] = useState(false);
   const [confirmReplace,setConfirmReplace] = useState(false);
+  const [preview,setPreview] = useState(null);
   useEffect(()=>{setSubject(card.subject || '');setBody(card.body || '');setConfirmReplace(false);},[card.id,card.subject,card.body]);
   const dirty = subject !== (card.subject || '') || body !== (card.body || '');
   const run = (action,extra={})=>act({action,id:card.id,revision:card.revision,...extra});
@@ -43,6 +44,18 @@ function Details({card,projects,mail,act,busy}) {
     <label>Résumé project<select disabled={busy || dirty} value={card.project_id} onChange={e=>run('project',{projectId:e.target.value})}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <blockquote>{card.project.contribution}</blockquote>
     <section><h3>Email draft</h3>
+      {card.candidateWritten ? <p className="notice">The employer asks for candidate-written application answers. <RouteLink route={m.route}/></p> :
+        <div className="ai-tools"><button disabled={busy || dirty} onClick={()=>setPreview(card.evidence)}>Draft with AI</button>
+          {preview===card.evidence && <section className="ai-preview"><h3>Review what Gemini receives</h3>
+            <p>Google’s {ai.model} can use these excerpts to compose your draft. Free-tier inputs may be used to improve Google products. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Data terms ↗</a></p>
+            <dl>{Object.entries(card.aiPreview).map(([key,value])=><div key={key}><dt>{{project:'Project',contribution:'Confirmed contribution',company:'Company',companyFact:'Company evidence',ask:'Your ask'}[key]}</dt><dd>{value}</dd></div>)}</dl>
+            {card.body && <p>The result replaces the current saved draft, including your edits.</p>}
+            {!ai.configured && <p>Set GEMINI_API_KEY in .env.local and restart for live drafting. The local template is available below.</p>}
+            <div className="actions"><button className="primary" disabled={busy || dirty || !ai.configured} onClick={async()=>{
+              if(await run('compose',{evidence:preview,consent:true}))setPreview(null);
+            }}>{card.body?'Confirm and replace draft':'Confirm and compose'}</button><button onClick={()=>setPreview(null)}>Cancel</button></div>
+          </section>}</div>}
+      {card.body && <p className="meta">{card.draft_method==='gemini'?'Gemini-assisted draft':'Local draft'} · <a href={m.evidenceUrl||m.source} target="_blank" rel="noreferrer">Company evidence ↗</a></p>}
       {!card.body ? <button className="primary" disabled={busy} onClick={()=>run('generate')}>Create draft</button> :
         <><label>Subject<input value={subject} maxLength={200} onChange={e=>setSubject(e.target.value)}/></label>
           <label>Message<textarea aria-label="Message" rows="9" value={body} maxLength={10000} onChange={e=>setBody(e.target.value)}/></label>
@@ -128,6 +141,6 @@ export default function Board() {
         sample={panel==='profile' && !!data.profile.is_sample} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile},panel==='create'?'personal':data.profile.id)}
         onDelete={()=>act({action:'delete',confirmed:true})}/></Drawer>}
     {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} edit={()=>setPanel('profile')} openCard={setPanel}/></Drawer>}
-    {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} act={act} busy={busy}/></Drawer>}
+    {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} ai={data.ai} act={act} busy={busy}/></Drawer>}
   </>;
 }

@@ -14,7 +14,7 @@ npm run dev
 
 Setup reports 18 companies, 31 founder or founding-team records and three sample projects. It creates `.runtime/outreach.sqlite` on first use. Running setup again preserves edits. Windows PowerShell users can use `npm.cmd` if local execution policy blocks `npm.ps1`.
 
-Open [the local board](http://127.0.0.1:3000). Choose **Add opportunity**, then **Add to shortlist**. Open the card to inspect the sources, change the selected project and generate a draft. Edit the subject or message and save before using the review-and-test button.
+Open [the local board](http://127.0.0.1:3000). Choose **Add opportunity** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
 
 To use your own work, choose **Add my résumé** in the workspace selector. Upload a text-based PDF (up to 5 MB and 30 pages), paste text, or fill in the fields. Review each suggested fact and your individual contributions. Set your track, work mode, required location and outreach goal, then choose **Confirm facts and find matches**. Scanned or unreadable files fall back to paste or manual entry. **Edit profile** lets you change or delete your personal workspace.
 
@@ -23,6 +23,8 @@ To use your own work, choose **Add my résumé** in the workspace selector. Uplo
 Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. This is a single-user, loopback-only workspace.
 
 ## Test email
+
+**Optional Gemini drafting.** Set `GEMINI_API_KEY` in the Git-ignored `.env.local` and restart the app. From a saved card, choose **Draft with AI** and inspect the exact fields. Confirming requests a Gemini 3.8 Flash composition. The server validates the cited fields and wording and inserts the confirmed contribution and company fact verbatim. The greeting and signature are added locally. The editor also offers a key-free template. Repeating a request for the same card, model, prompt version and inputs reuses the saved composition. Quotas depend on the API project. Free-tier data terms apply to excerpts shared with Google. [Model pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Data terms](https://ai.google.dev/gemini-api/terms)
 
 The default mode writes an inspectable `.eml` into `.runtime/mail/`. The detail panel shows the intended founder, actual test recipient, Message-ID and outcome. For an inbox self-test, copy `.env.example` to `.env.local`, set `PROOFR_MAIL_MODE=smtp`, configure your own inbox and SMTP credentials, and restart the app. Use an inbox your SMTP account can send from. Review the displayed destination, send once, and compare the received Message-ID with the history entry. An SMTP acceptance and an observed inbox receipt are separate checks.
 
