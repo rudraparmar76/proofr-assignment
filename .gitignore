@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.runtime/
+private/
+node_modules/
+.next/
+__pycache__/
+*.pyc
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.eml
+*.log
