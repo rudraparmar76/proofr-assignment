@@ -14,11 +14,11 @@ function CompanyMark({match}) {
   return <span aria-hidden="true" className={'company-mark '+match.companyId}>{match.company.slice(0,1)}</span>;
 }
 
-function Drawer({title,close,children}) {
+function Drawer({title,close,children,compare=false}) {
   const dialog = useRef(null);
   useEffect(()=>{ const el = dialog.current; el.showModal(); return ()=>el.close(); },[]);
-  return <dialog ref={dialog} className={title==='Add an opportunity'?'compare':''} aria-label={title} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}}>
-    <div className="sheet"><header className="sheet-head"><strong>{title}</strong><button className="close" aria-label="Close panel" onClick={close}>×</button></header>{children}</div>
+  return <dialog ref={dialog} className={compare?'compare':''} aria-label={title} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}}>
+    <div className="sheet"><header className="sheet-head">{compare?<h2>{title}</h2>:<strong>{title}</strong>}<button className="close" aria-label="Close panel" onClick={close}>×</button></header>{children}</div>
   </dialog>;
 }
 
@@ -119,7 +119,7 @@ export default function Board() {
       setPanel('');setFilter('All');load(e.target.value).catch(e=>setError(e.message));
     }}><option value="sample-riya">Sample profile</option>{data.hasPersonal?<option value="personal">My profile</option>:<option value="create">Add my résumé</option>}</select><button onClick={()=>setPanel('profile')}>Edit profile</button></>}</span></nav>
     <main><header className="hero"><div><p className="eyebrow">Outreach workspace</p><h1>Application board</h1><p>Track internship applications and founder conversations.</p></div>
-      <button className="primary add" disabled={!data || busy} onClick={()=>setPanel('new')}>＋ Add opportunity</button></header>
+      <button className="primary add" disabled={!data || busy} onClick={()=>setPanel('new')}>Find opportunities</button></header>
       <div className="toolbar"><div className="filters" aria-label="Filter applications">{['All','Listed internship','Exploratory'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==='All'?'All opportunities':f}</button>)}</div>
         <span className="count">{cards.length} {cards.length===1?'card':'cards'}</span></div>
       {!panel && alert}{!data && !error && <p role="status">Loading board…</p>}
@@ -133,14 +133,14 @@ export default function Board() {
           {items.map(c=><button className="card" key={c.id} draggable={!busy} onDragStart={e=>e.dataTransfer.setData('text/plain',c.id)} onDragEnd={()=>setOver('')} onClick={()=>setPanel(c.id)}>
             <CompanyMark match={c.match}/><span className="type">{kind(c.match)}</span><strong>{c.match.company}</strong><span>{c.match.role?.title || c.match.founder}</span>
             <span className="project">{c.project.name}</span></button>)}
-          {!items.length && <div className="empty">{stage==='shortlist' && filter==='All' ? <button disabled={!data} onClick={()=>setPanel('new')}>＋ Add opportunity</button> : 'No cards'}</div>}
+          {!items.length && <div className="empty">{stage==='shortlist' && filter==='All' ? <button disabled={!data} onClick={()=>setPanel('new')}>Find opportunities</button> : 'No cards'}</div>}
         </section>;
       })}</div>
     </main>{(panel==='profile'||panel==='create') && <Drawer title={panel==='create'?'Add your résumé':'Edit profile'} close={()=>setPanel('')}>{alert}
       <ProfileEditor initial={panel==='create'?null:data.profile} projects={panel==='create'?[]:data.projects}
         sample={panel==='profile' && !!data.profile.is_sample} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile},panel==='create'?'personal':data.profile.id)}
         onDelete={()=>act({action:'delete',confirmed:true})}/></Drawer>}
-    {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} openCard={setPanel}
+    {panel==='new' && <Drawer title="Find opportunities" compare close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} openCard={setPanel}
       view={searchViews[viewKey]||{}} setView={view=>setSearchViews(old=>({...old,[viewKey]:view}))}/></Drawer>}
     {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} ai={data.ai} act={act} busy={busy}/></Drawer>}
   </>;

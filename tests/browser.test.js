@@ -38,7 +38,11 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     browser = await chromium.launch({executablePath:installed});
     const page = await browser.newPage({viewport:{width:1360,height:880},hasTouch:true});
     await page.goto(url);
-    await page.getByRole('button',{name:'Add opportunity'}).first().click();
+    const find=page.getByRole('button',{name:'Find opportunities',exact:true});
+    await find.first().click();
+    await page.getByRole('dialog',{name:'Find opportunities'}).getByRole('button',{name:'Close panel'}).click();
+    await page.getByRole('region',{name:'Shortlisted',exact:true}).getByRole('button',{name:'Find opportunities'}).click();
+    await page.getByRole('heading',{name:'Find opportunities',exact:true}).waitFor();
     await page.getByRole('button',{name:'View all 10 listings'}).click();
     assert.equal(await page.locator('.catalog-card').count(),10);
     await page.getByLabel('Search opportunities',{exact:true}).fill('Coulomb');

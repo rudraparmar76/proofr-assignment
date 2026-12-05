@@ -14,7 +14,7 @@ npm run dev
 
 Setup reports 18 companies, 31 founder or founding-team records and three sample projects. It creates `.runtime/outreach.sqlite` on first use. Running setup again preserves edits. Windows PowerShell users can use `npm.cmd` if local execution policy blocks `npm.ps1`.
 
-Open [the local board](http://127.0.0.1:3000). Choose **Add opportunity** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
+Open [the local board](http://127.0.0.1:3000). Choose **Find opportunities** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
 
 To use your own work, choose **Add my résumé** in the workspace selector. Upload a text-based PDF (up to 5 MB and 30 pages), paste text, or fill in the fields. Review each suggested fact and your individual contributions. Set your track, work mode, required location and outreach goal, then choose **Confirm facts and find matches**. Scanned or unreadable files fall back to paste or manual entry. **Edit profile** lets you change or delete your personal workspace.
 
@@ -22,7 +22,7 @@ To use your own work, choose **Add my résumé** in the workspace selector. Uplo
 
 Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. This is a single-user, loopback-only workspace.
 
-In **Add opportunity**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 10 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
+In **Find opportunities**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 10 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
 
 ## Test email
 

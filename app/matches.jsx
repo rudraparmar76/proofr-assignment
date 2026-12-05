@@ -54,7 +54,7 @@ export default function Matches({data,act,busy,openCard,view,setView}){
   const current=data.reviews.filter(r=>mode==='listed'?r.role_id:!r.role_id);
   const last=current.find(r=>!r.application_id || data.cards.some(c=>c.id===r.application_id && c.revision===1 && !c.body && !c.deliveries.length));
   const visible=matches.filter(m=>!current.some(r=>r.company_id===m.companyId && r.founder_id===m.founderId && r.role_id===m.roleId));
-  return <div className="detail discovery"><header className="discovery-title"><h2>Find opportunities</h2><p>Explore founders and internships using {p.name}’s confirmed résumé projects.</p></header>
+  return <div className="detail discovery"><p>Explore founders and internships using {p.name}’s confirmed résumé projects.</p>
     <div className="discovery-tabs">{[['explore','Explore founders'],['listed','Listed internships'],['catalog','View all '+data.catalogRoles.length+' listings']].map(([key,label])=><button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{label}</button>)}</div>
     <div role="search" aria-label="Opportunity search" className="discovery-search">
       <label className="query">Search opportunities<input type="search" maxLength={200} value={filters.query} onChange={e=>setView({...view,query:e.target.value})} placeholder="Search company, founder, role or keyword"/></label>

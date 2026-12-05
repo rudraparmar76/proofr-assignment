@@ -78,7 +78,7 @@ dialog.compare{width:min(1100px,100%)}
 .ai-preview dl{margin:10px 0}.ai-preview dt{font-size:.78rem;font-weight:650;color:var(--muted)}
 .ai-preview dd{margin:2px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .discovery{--forest:#235640;--pale:#eaf1e9}
-.discovery-title h2{font-size:clamp(2.1rem,5vw,3.3rem);letter-spacing:-.055em}
+.compare .sheet-head h2{margin:0;font:normal clamp(1.8rem,4vw,2.8rem)/1.1 Georgia,serif;letter-spacing:-.055em}
 .discovery-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:20px 0 14px}
 .discovery-tabs button{background:transparent;border-color:transparent;border-radius:20px}
 .discovery-tabs button[aria-pressed=true]{background:var(--forest);color:white}

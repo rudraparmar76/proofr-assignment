@@ -36,6 +36,8 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## 4. Build and test the experience
 
+- [x] Open **Find opportunities** from both the board header and the empty shortlist column, then verify the labeled finder and its search flow in the production browser walkthrough.
+
 - [x] Verify catalog cards, founder/project explanations, keyword search before ranking, combined track and status filters, empty results, and saving a match under temporary search preferences. Verified the production desktop walkthrough and the 390-pixel mobile catalog on 6 December 2026.
 
 - [x] Exercise deterministic founder–project scoring, independent role eligibility, confirmed personal profile storage and deletion, and preservation of the selected project and outreach goal in a draft.
