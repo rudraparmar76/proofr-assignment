@@ -1,6 +1,6 @@
 # Proofr Outreach
 
-A local internship application board for choosing a founder, selecting a résumé project and tracking outreach. Phase 2 includes two curated opportunities for Riya, a fictional candidate. The board stores movement history and email receipts separately.
+A local internship application board for choosing a founder, selecting a résumé project and tracking outreach. Use Riya’s fictional sample or confirm your own résumé. Each workspace has its own projects, drafts and board history.
 
 ## Run the board
 
@@ -15,6 +15,10 @@ npm run dev
 Setup reports 18 companies, 31 founder or founding-team records and three sample projects. It creates `.runtime/outreach.sqlite` on first use. Running setup again preserves edits. Windows PowerShell users can use `npm.cmd` if local execution policy blocks `npm.ps1`.
 
 Open [the local board](http://127.0.0.1:3000). Choose **Add opportunity**, then **Add to shortlist**. Open the card to inspect the sources, change the selected project and generate a draft. Edit the subject or message and save before using the review-and-test button.
+
+To use your own work, choose **Add my résumé** in the workspace selector. Upload a text-based PDF (up to 5 MB and 30 pages), paste text, or fill in the fields. Review each suggested fact and your individual contributions. Set your track, work mode, required location and outreach goal, then choose **Confirm facts and find matches**. Scanned or unreadable files fall back to paste or manual entry. **Edit profile** lets you change or delete your personal workspace.
+
+**Explore founders** and **Listed internships** each show up to three companies. The local matcher gives three points for project/problem overlap, two for a demonstrated skill or one for an interest. It takes the strongest signal and adds one point for related work in the founder’s documented background. Each result shows its supporting facts. Work mode, track, location, freshness and documented pay are independent listing filters. Employer conditions remain visible for review. The matching vocabulary covers selected concepts in this research catalog. Unrecognized terms can yield an empty result.
 
 Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. This is a single-user, loopback-only workspace.
 

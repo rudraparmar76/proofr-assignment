@@ -39,5 +39,5 @@ export async function readPdf(encoded) {
     const {text}=await extractText(pdf,{mergePages:true});
     return extractFacts(text);
   } catch {throw new BoardError('Could not read this PDF. Paste its text or enter your projects below.');}
-  finally {await pdf?.destroy();}
+  finally {await pdf?.loadingTask.destroy();}
 }

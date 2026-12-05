@@ -39,10 +39,12 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 - [x] Exercise deterministic founder–project scoring, independent role eligibility, confirmed personal profile storage and deletion, and preservation of the selected project and outreach goal in a draft.
 
 - [x] Run setup from a clean checkout without an API key. Seed the fictional Riya profile and three projects. Verify that rerunning setup preserves edited contributions.
-- [ ] Take a real sample and a manual/pasted résumé through to a shortlist. On an unreadable PDF, recover through paste.
-- [ ] Each match shows candidate evidence, company evidence, founder role, hiring status and route. A remote marketing listing cannot satisfy a remote software-engineering search.
-- [ ] A closed internship remains inspectable but is excluded from open-role results. A company with no researched listing can still appear for exploration.
-- [ ] Switch between two résumé projects, save, reopen and draft. Verify the draft follows the saved choice. Skip and Undo work by touch and keyboard.
+- [x] Test PDF extraction, unreadable-PDF recovery through paste, confirmation, shortlisting, reload and personal-profile deletion using a fictional candidate in an isolated browser session.
+- [ ] Observe a student using their own résumé through shortlisting.
+- [x] Show the confirmed candidate fact, sourced employer evidence, founder role, hiring status and route. Verify that remote marketing is excluded from a remote engineering search.
+- [x] Exclude closed listings from eligible results, retain them in the researched listing details and allow company exploration without an opening.
+- [x] Choose a different existing résumé project and verify that the saved card and draft use the chosen contribution.
+- [ ] Verify Skip and Undo by touch and keyboard in Phase 4.
 - [ ] Change a contributing fact; the old approval expires. Unsupported metrics or individual ownership do not appear. Manual drafting works if the LLM hits quota.
 - [x] Persist the selected founder and project, manual Kanban moves and local self-test attempts in the private store. Reopening the store restores the stage and movement history.
 - [x] In a browser, add an exploratory opportunity, change its stage using the selector and drag-and-drop, save an edited draft, capture one test and refresh. Verify the saved stage, subject and test history. Check filtering and horizontal layout at mobile width.

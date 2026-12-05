@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 
 import { BoardError, projectsFor, sampleId } from './profile.js';
-import { describe, fit, loadCatalog, recommendations } from './matching.js';
+import { describe, fit, loadCatalog, recommendations, roleFits } from './matching.js';
 export { BoardError, sampleId };
 export const stages = ['shortlist', 'preparing', 'applied', 'conversation', 'closed'];
 function requireThat(condition, message) {
@@ -25,8 +25,9 @@ export function cardDetails(db,catalog,id,profileId=sampleId) {
   requireThat(founder,'This founder is missing from the catalog.');
   const role=data.roles.find(r=>r.company_id===row.company_id && r.id===row.role_id);
   const match=describe(data,founder,role,p);
-  if(row.role_id && !role) match.eligible=false;
-  const project=projectsFor(db,profileId).find(r=>r.id===row.project_id);
+  const projects=projectsFor(db,profileId);
+  if(row.role_id) match.eligible=roleFits(role,p,projects);
+  const project=projects.find(r=>r.id===row.project_id);
   Object.assign(match,fit(match,project,p));
   const evidence=digest(project,match,p.name,p.goal);
   return { ...row,match,project,evidence,stale:!!row.body && row.draft_evidence!==evidence,
@@ -36,7 +37,9 @@ export function cardDetails(db,catalog,id,profileId=sampleId) {
 export function readBoard(db,catalog,profileId=sampleId) {
   const profile=getProfile(db,profileId);
   const results=recommendations(db,catalog,profile);
-  return {profile,results,hasPersonal:!!db.prepare("SELECT 1 FROM profile WHERE id='personal'").get(),
+  const catalogRoles=catalog.prepare(`SELECT c.name AS company,r.title,r.track,r.work_mode,r.location,r.conditions,r.display_status,r.url
+    FROM internship_review r JOIN company c ON c.id=r.company_id ORDER BY c.name,r.title`).all();
+  return {profile,results,catalogRoles,hasPersonal:!!db.prepare("SELECT 1 FROM profile WHERE id='personal'").get(),
     projects:projectsFor(db,profileId),
     cards:db.prepare('SELECT id FROM application WHERE profile_id=? ORDER BY rowid DESC').all(profileId)
       .map(({id})=>cardDetails(db,catalog,id,profileId))};

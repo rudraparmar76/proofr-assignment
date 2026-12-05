@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { once } from 'node:events';
 import { chromium } from 'playwright-core';
+import { resumePdf } from './resume-fixture.js';
 
 test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout:120000}, async () => {
   const directory = await mkdtemp(join(tmpdir(),'proofr-e2e-'));
@@ -58,6 +59,35 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     assert.equal(await page.locator('.card').count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'No page-level horizontal overflow');
     assert.equal((await readdir(join(directory,'mail'))).length,1);
+    await page.getByLabel('Active workspace').selectOption('create');
+    const upload=page.getByLabel('Text-based PDF');
+    await upload.setInputFiles({name:'fictional.pdf',mimeType:'application/pdf',buffer:resumePdf([
+      'Test Candidate','Education: Example College','Projects','Battery logger','- Built a battery logger'])});
+    await page.getByText('Review the extracted facts', {exact:false}).waitFor();
+    assert.equal(await page.getByLabel('Project name',{exact:true}).inputValue(),'Battery logger');
+    await page.getByLabel('Required location').fill('Canada');
+    await upload.setInputFiles({name:'image-only.pdf',mimeType:'application/pdf',buffer:resumePdf([])});
+    await page.getByText('Could not read this PDF.',{exact:false}).waitFor();
+    assert.equal(await page.getByLabel('Required location').inputValue(),'Canada');
+    await page.getByLabel('Paste résumé text').fill('Test Candidate\nEducation: Example College\nProjects\nBattery logger\n- Tested battery temperature alerts');
+    await page.getByRole('button',{name:'Extract facts'}).click();
+    await page.getByText('Review the extracted facts',{exact:false}).waitFor();
+    await page.getByLabel('My personal contribution').fill('I tested battery temperature alerts.');
+    await page.getByRole('button',{name:'Confirm facts and find matches'}).click();
+    await page.getByRole('button',{name:'Listed internships',exact:true}).click();
+    await page.getByText('No current listing matches',{exact:false}).waitFor();
+    await page.getByRole('button',{name:'Explore founders'}).click();
+    await page.locator('.pick').filter({hasText:'Coulomb AI'}).getByRole('button',{name:'Add to shortlist'}).click();
+    await page.getByRole('button',{name:'Create draft'}).click();
+    const message=page.getByRole('textbox',{name:'Message',exact:true});
+    assert.match(await message.inputValue(),/I tested battery temperature alerts/);
+    await page.reload();
+    await page.getByRole('region',{name:'Shortlisted',exact:true}).getByRole('button',{name:/Coulomb AI/}).waitFor();
+    assert.equal(await page.getByLabel('Active workspace').inputValue(),'personal');
+    await page.getByRole('button',{name:'Edit profile'}).click();
+    await page.getByRole('button',{name:'Delete my profile'}).click();
+    await page.getByRole('button',{name:'Confirm deletion'}).click();
+    await page.getByRole('region',{name:'In conversation',exact:true}).getByRole('button',{name:/Coulomb AI/}).waitFor();
   } finally {
     await browser?.close();
     if (server.exitCode===null) server.kill();

@@ -61,3 +61,9 @@ blockquote{margin:0;padding:12px 16px;background:#e9eee5;border-left:3px solid #
 details{padding:8px 0;border-bottom:1px solid var(--line);font-size:.85rem;overflow-wrap:anywhere}
 summary{cursor:pointer}
 @media(max-width:720px){nav{gap:10px}.account small,.nav-divider{display:none}main{padding-top:28px}.hero{align-items:flex-start;flex-direction:column;gap:3px}.hero p{margin-bottom:8px}.board{grid-template-columns:repeat(5,minmax(225px,72vw));scroll-snap-type:x proximity}.lane{scroll-snap-align:start}.filters button{padding:7px}.toolbar{gap:4px}.sheet{padding-inline:16px}}
+.detail .inline-check{display:flex;align-items:center;gap:8px}
+.inline-check input{width:auto}
+.detail fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:10px 14px}
+.account select{width:auto;max-width:150px;font-size:.85rem}
+.actions [aria-pressed=true]{background:var(--green);color:white}
+@media(max-width:600px){nav>.nav-divider+span{display:none}.account select{max-width:125px}}

@@ -1,6 +1,9 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import ProfileEditor from './profile-editor.jsx';
+import Matches,{RouteLink} from './matches.jsx';
+
 const lanes = { shortlist:'Shortlisted', preparing:'Preparing', applied:'Applied / contacted', conversation:'In conversation', closed:'Closed' };
 const statuses = { captured:'Captured locally', sent:'Accepted by SMTP', failed:'Delivery failed', unknown:'Outcome unknown' };
 const kind = match => match.roleId ? 'Listed internship' : 'Exploratory';
@@ -34,15 +37,15 @@ function Details({card,projects,mail,act,busy}) {
     <label>Application stage<select disabled={busy} value={card.stage} onChange={e=>run('move',{stage:e.target.value})}>{Object.entries(lanes).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
     <section><h3>Why this team</h3><p>{m.product} <a href={m.source} target="_blank" rel="noreferrer">Company source ↗</a></p>
       {m.role ? <p><b>{m.role.title}</b> · {m.role.display_status}<br/>{m.role.location} · {m.role.work_mode} · {m.role.conditions}</p> :
-        <p>The sampled remote opening is in marketing. This card tracks an exploratory engineering conversation.</p>}
-      {m.route && <a href={m.route.destination} target="_blank" rel="noreferrer">{m.role ? 'Employer application instructions' : 'Employer careers directory'} ↗</a>}
+        <p>{m.hiringNote}</p>}
+      <p>{m.reason}{m.score>0 && ` · ${m.score}/4`}</p><RouteLink route={m.route}/>
     </section>
     <label>Résumé project<select disabled={busy || dirty} value={card.project_id} onChange={e=>run('project',{projectId:e.target.value})}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     <blockquote>{card.project.contribution}</blockquote>
     <section><h3>Email draft</h3>
       {!card.body ? <button className="primary" disabled={busy} onClick={()=>run('generate')}>Create draft</button> :
         <><label>Subject<input value={subject} maxLength={200} onChange={e=>setSubject(e.target.value)}/></label>
-          <label>Message<textarea rows="9" value={body} maxLength={10000} onChange={e=>setBody(e.target.value)}/></label>
+          <label>Message<textarea aria-label="Message" rows="9" value={body} maxLength={10000} onChange={e=>setBody(e.target.value)}/></label>
           {card.stale && <p role="status" className="notice">The supporting evidence changed. Regenerate to use the current project.</p>}
           <div className="actions"><button disabled={busy || !dirty || card.stale} onClick={()=>run('edit',{subject,body})}>Save edits</button>
             <button disabled={busy} onClick={()=>setConfirmReplace(true)}>Regenerate</button></div>
@@ -70,21 +73,26 @@ export default function Board() {
   const [data,setData] = useState(null), [error,setError] = useState(''), [busy,setBusy] = useState(false);
   const [panel,setPanel] = useState(''), [filter,setFilter] = useState('All'), [over,setOver] = useState('');
   const lock = useRef(false);
-  const load = useCallback(async()=>{
-    const res = await fetch('/api/board',{cache:'no-store'});
+  const load = useCallback(async(id=localStorage.getItem('proofr-profile')||'sample-riya')=>{
+    let res = await fetch('/api/board?profile='+encodeURIComponent(id),{cache:'no-store'});
+    if(!res.ok && id==='personal') res=await fetch('/api/board',{cache:'no-store'});
     const result = await res.json();
     if (!res.ok) throw Error(result.error);
     setData(result);
+    localStorage.setItem('proofr-profile',result.profile.id);
   },[]);
   useEffect(()=>{load().catch(e=>setError(e.message));},[load]);
-  async function act(input) {
+  async function act(input,profileId=data.profile.id) {
     if (lock.current) return;
     lock.current=true;setBusy(true);setError('');
     try {
-      const res = await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+      const res = await fetch('/api/board?profile='+encodeURIComponent(profileId),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
       const result = await res.json();
       if (!res.ok) {await load();throw Error(result.error);}
       setData(result);
+      localStorage.setItem('proofr-profile',result.profile.id);
+      if(input.action==='confirm')setPanel('new');
+      if(input.action==='delete'){setPanel('');setFilter('All');}
       if (input.action==='add') {setFilter('All');setPanel(result.selected);}
       return result;
     } catch(e) {setError(e.message);}
@@ -93,7 +101,10 @@ export default function Board() {
   const cards = (data?.cards || []).filter(c=>filter==='All' || kind(c.match)===filter);
   const active = data?.cards.find(c=>c.id===panel);
   const alert = error && <p role="alert" className="notice">{error} <button onClick={()=>{setError('');load().catch(e=>setError(e.message));}}>Refresh</button></p>;
-  return <><nav><span className="brand">proofr<span>.</span></span><span className="nav-divider"/><span>Student workspace</span><span className="account"><i>R</i> Riya <small>Sample profile</small></span></nav>
+  return <><nav><span className="brand">proofr<span>.</span></span><span className="nav-divider"/><span>Student workspace</span><span className="account">{data && <><select aria-label="Active workspace" value={data.profile.id} disabled={busy} onChange={e=>{
+      if(e.target.value==='create'){setPanel('create');return;}
+      setPanel('');setFilter('All');load(e.target.value).catch(e=>setError(e.message));
+    }}><option value="sample-riya">Sample profile</option>{data.hasPersonal?<option value="personal">My profile</option>:<option value="create">Add my résumé</option>}</select><button onClick={()=>setPanel('profile')}>Edit profile</button></>}</span></nav>
     <main><header className="hero"><div><p className="eyebrow">Outreach workspace</p><h1>Application board</h1><p>Track internship applications and founder conversations.</p></div>
       <button className="primary add" disabled={!data || busy} onClick={()=>setPanel('new')}>＋ Add opportunity</button></header>
       <div className="toolbar"><div className="filters" aria-label="Filter applications">{['All','Listed internship','Exploratory'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==='All'?'All opportunities':f}</button>)}</div>
@@ -112,11 +123,11 @@ export default function Board() {
           {!items.length && <div className="empty">{stage==='shortlist' && filter==='All' ? <button disabled={!data} onClick={()=>setPanel('new')}>＋ Add opportunity</button> : 'No cards'}</div>}
         </section>;
       })}</div>
-    </main>{panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<div className="detail"><h2>Riya’s matches</h2><p>Choose an opportunity to shortlist with an existing résumé project.</p>
-      {data.opportunities.map(m=><section className="pick" key={m.companyId}><div className="identity"><CompanyMark match={m}/><div><span className="type">{kind(m)}</span><h3>{m.company}</h3></div></div>
-        <p>{m.founder} · {m.founderRole}</p><p>{m.role ? m.role.title+' · '+m.role.conditions : 'Exploratory engineering outreach in battery analytics.'}</p>
-        <p className="meta">Project · {data.projects.find(p=>p.id===m.projectId)?.name}</p>
-        <button disabled={busy} onClick={()=>act({action:'add',companyId:m.companyId})}>{data.cards.some(c=>c.company_id===m.companyId)?'Open card':'Add to shortlist'}</button></section>)}</div></Drawer>}
+    </main>{(panel==='profile'||panel==='create') && <Drawer title={panel==='create'?'Add your résumé':'Edit profile'} close={()=>setPanel('')}>{alert}
+      <ProfileEditor initial={panel==='create'?null:data.profile} projects={panel==='create'?[]:data.projects}
+        sample={panel==='profile' && !!data.profile.is_sample} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile},panel==='create'?'personal':data.profile.id)}
+        onDelete={()=>act({action:'delete',confirmed:true})}/></Drawer>}
+    {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} edit={()=>setPanel('profile')}/></Drawer>}
     {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} act={act} busy={busy}/></Drawer>}
   </>;
 }

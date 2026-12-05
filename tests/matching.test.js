@@ -24,6 +24,7 @@ test('confirmed sample ranks the battery CTO independently of a current engineer
   const role=catalog.prepare("SELECT * FROM internship_review WHERE company_id='pradrix' AND id='full-stack'").get();
   // Assert the fresh-window behavior independently of the day this suite is run.
   assert.equal(roleFits({...role,display_status:'Open internship listed'},profile),true);
+  assert.equal(roleFits({...role,display_status:'Open internship listed'},profile,[sample.projects[0]]),false);
   assert.equal(results.listed.some(m=>m.companyId==='pradrix'),role.display_status==='Open internship listed');
   for(const change of [{work_mode:'onsite'},{paid_only:1},{location:'Canada'}]){
     assert.equal(roleFits({...role,display_status:'Open internship listed'},{...profile,...change}),false);

@@ -24,8 +24,10 @@ const skills = [
 ];
 function shared(groups,a,b){return groups.find(([,pattern])=>pattern.test(a) && pattern.test(b));}
 const indiaCities = ['mumbai','chennai','bengaluru','bangalore','jalandhar'];
-export function roleFits(role,p) {
+export function roleFits(role,p,projects) {
   if(!role || role.display_status!=='Open internship listed' || role.track!==p.track) return false;
+  if(projects && /typescript or javascript project required/i.test(role.conditions) &&
+     !projects.some(project=>/\b(typescript|javascript)\b/i.test(project.name+' '+project.contribution))) return false;
   if(p.work_mode!=='any' && p.work_mode!==role.work_mode) return false;
   if(p.paid_only && !/\b(paid|stipend)\b/i.test(role.conditions)) return false;
   const area=p.location.trim().toLowerCase().replace('bangalore','bengaluru');
@@ -83,7 +85,7 @@ export function recommendations(db,catalog,p) {
   const data=loadCatalog(catalog), projects=projectsFor(db,p.id);
   const ranked={listed:[],explore:[]};
   for(const f of data.founders){
-    const eligible=data.roles.filter(r=>r.company_id===f.companyId && roleFits(r,p));
+    const eligible=data.roles.filter(r=>r.company_id===f.companyId && roleFits(r,p,projects));
     for(const role of [null,...eligible]){
       const match=describe(data,f,role,p);
       const options=projects.map(project=>({...fit(match,project,p),projectId:project.id}));
