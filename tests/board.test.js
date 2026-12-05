@@ -72,7 +72,7 @@ test('capture has one fixed recipient, survives duplicate sends and never moves 
 });
 
 test('a rejected SMTP attempt can retry and an ambiguous attempt blocks redispatch', async t => {
-  const {db,catalog,card,input} = fixture(t);
+  const {db,catalog,card,input,act} = fixture(t);
   const config = {mode:'smtp',recipient:'self@example.invalid'};
   const first = input();
   await sendTest(db,catalog,first,config,async()=>{throw Object.assign(new Error(),{responseCode:550});});
@@ -84,4 +84,6 @@ test('a rejected SMTP attempt can retry and an ambiguous attempt blocks redispat
   await sendTest(db,catalog,input(),config,ambiguous);
   assert.equal(calls,1);
   assert.deepEqual(card().deliveries.map(d=>d.status),['unknown','failed']);
+  act('edit',{subject:'Correction',body:'Revised text.'});
+  await assert.rejects(sendTest(db,catalog,input(),config,ambiguous),/Reconcile/);
 });

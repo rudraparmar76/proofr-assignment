@@ -4,6 +4,8 @@ Update this checklist in the same commit as each verified deliverable. If an ite
 
 Phase 1 was verified on 5 December 2026 against seed commit `7921cf9`. Checked items below refer to that snapshot. [Verification and demo sources](docs/phase-1.md)
 
+Phase 2 uses the same seed. Local board and email capture verification is recorded below. Personal inbox receipt is pending. [Phase 2 release notes](docs/phase-2.md)
+
 ## 1. Before research
 
 - [x] Define the India operations criteria and document coverage gaps for the next research batch. [Catalog research decisions](data/README.md)
@@ -39,6 +41,7 @@ Phase 1 was verified on 5 December 2026 against seed commit `7921cf9`. Checked i
 - [ ] Switch between two résumé projects, save, reopen and draft. Verify the draft follows the saved choice. Skip and Undo work by touch and keyboard.
 - [ ] Change a contributing fact; the old approval expires. Unsupported metrics or individual ownership do not appear. Manual drafting works if the LLM hits quota.
 - [x] Persist the selected founder and project, manual Kanban moves and local self-test attempts in the private store. Reopening the store restores the stage and movement history.
+- [x] In a browser, add an exploratory opportunity, change its stage using the selector and drag-and-drop, save an edited draft, capture one test and refresh. Verify the saved stage, subject and test history. Check filtering and horizontal layout at mobile width.
 - [x] Test fixed envelope and message recipients, rejected recipient overrides, concurrent sends, retry after rejection and duplicate suppression after an ambiguous result. Inspect a locally captured email.
 - [ ] Inspect one actual self-test in the applicant's inbox and compare its Message-ID with the stored attempt. Never exercise founder addresses.
 - [x] Open the research catalog read-only, rebuild it and confirm the private runtime database containing the sample profile and projects stays byte-for-byte intact.

@@ -19,7 +19,7 @@ export function openCatalog(path = join(projectRoot, 'data', 'startups.sqlite'))
   }
 }
 
-export function openRuntime(directory = join(projectRoot, '.runtime')) {
+export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(projectRoot, '.runtime')) {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(join(directory, 'outreach.sqlite'), { timeout: 5000 });
   try {

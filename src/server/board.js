@@ -19,7 +19,7 @@ export function opportunity(catalog, companyId) {
   const pair = pairs.find(p => p.companyId === companyId);
   requireThat(pair, 'Choose an available opportunity.');
   const company = catalog.prepare(`SELECT c.name AS company, c.product, s.url AS source, f.name AS founder,
-    f.role AS founderRole, fs.url AS founderSource FROM company c JOIN founder f ON f.company_id=c.id
+    f.role AS founderRole, f.background AS background, fs.url AS founderSource FROM company c JOIN founder f ON f.company_id=c.id
     JOIN source s ON s.company_id=c.id AND s.key=c.product_source
     JOIN source fs ON fs.company_id=f.company_id AND fs.key=f.source WHERE c.id=? AND f.id=?`).get(companyId, pair.founderId);
   requireThat(company, 'The catalog no longer contains this person.');

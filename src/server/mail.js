@@ -21,7 +21,7 @@ export function mailConfig(env = process.env) {
   } };
 }
 
-export async function dispatch(config, message, directory = '.runtime/mail') {
+export async function dispatch(config, message, directory = join(process.env.PROOFR_RUNTIME_DIR || '.runtime','mail')) {
   if (config.mode === 'capture') {
     const result = await nodemailer.createTransport({streamTransport: true, buffer: true}).sendMail(message);
     await mkdir(directory, {recursive: true});
@@ -45,6 +45,10 @@ export async function sendTest(db, catalog, input, config, deliver = dispatch) {
   const prior = db.prepare('SELECT * FROM delivery WHERE id=?').get(key);
   if (prior && (prior.application_id !== card.id || prior.draft_hash !== hash || prior.mode !== config.mode))
     throw new BoardError('This attempt key belongs to another review.');
+  if (db.prepare("SELECT 1 FROM delivery WHERE application_id=? AND mode=? AND status='unknown' AND draft_hash<>?")
+      .get(card.id,config.mode,hash)) {
+    throw new BoardError('Reconcile the earlier unknown delivery before testing a revised draft.');
+  }
   const recipient = config.recipient;
   const messageId = `<${randomUUID()}@proofr.local>`;
   const inserted = db.prepare(`INSERT INTO delivery(id,application_id,draft_hash,mode,recipient,intended_founder,message_id,status)
