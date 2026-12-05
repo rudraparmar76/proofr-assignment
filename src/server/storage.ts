@@ -46,7 +46,7 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA application_id = ${runtimeId};
         PRAGMA user_version = 1;
       `);
-    } else if (id !== runtimeId || ![1,2,3].includes(Number(version))) {
+    } else if (id !== runtimeId || ![1,2,3,4].includes(Number(version))) {
       throw new Error('Unrecognized private database or unsupported schema version.');
     }
     if (Number(version) < 2) {
@@ -90,6 +90,17 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         ALTER TABLE project ADD COLUMN original TEXT NOT NULL DEFAULT '';
         UPDATE project SET original=contribution;
         PRAGMA user_version=3;
+      `);
+    }
+    if (Number(version) < 4) {
+      db.exec(`
+        CREATE TABLE match_review (
+          id TEXT PRIMARY KEY, profile_id TEXT NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
+          company_id TEXT NOT NULL, founder_id TEXT NOT NULL, role_id TEXT NOT NULL,
+          application_id TEXT REFERENCES application(id) ON DELETE CASCADE,
+          UNIQUE(profile_id,company_id,founder_id,role_id)
+        ) STRICT;
+        PRAGMA user_version=4;
       `);
     }
     db.exec('COMMIT');

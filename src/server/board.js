@@ -39,7 +39,8 @@ export function readBoard(db,catalog,profileId=sampleId) {
   const results=recommendations(db,catalog,profile);
   const catalogRoles=catalog.prepare(`SELECT c.name AS company,r.title,r.track,r.work_mode,r.location,r.conditions,r.display_status,r.url
     FROM internship_review r JOIN company c ON c.id=r.company_id ORDER BY c.name,r.title`).all();
-  return {profile,results,catalogRoles,hasPersonal:!!db.prepare("SELECT 1 FROM profile WHERE id='personal'").get(),
+  const reviews=db.prepare('SELECT * FROM match_review WHERE profile_id=? ORDER BY rowid DESC').all(profileId);
+  return {profile,results,catalogRoles,reviews,hasPersonal:!!db.prepare("SELECT 1 FROM profile WHERE id='personal'").get(),
     projects:projectsFor(db,profileId),
     cards:db.prepare('SELECT id FROM application WHERE profile_id=? ORDER BY rowid DESC').all(profileId)
       .map(({id})=>cardDetails(db,catalog,id,profileId))};
@@ -49,7 +50,16 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
   db.exec('BEGIN IMMEDIATE');
   try {
     let id = input.id;
-    if (input.action === 'add') {
+    if(input.action==='undo'){
+      const review=db.prepare('SELECT * FROM match_review WHERE id=? AND profile_id=?').get(input.reviewId,profileId);
+      requireThat(review,'This decision has already changed. Refresh the matches.');
+      if(review.application_id){
+        const card=cardDetails(db,catalog,review.application_id,profileId);
+        requireThat(card.revision===1 && !card.body && !card.deliveries.length,'This card already has work on it. Open it on the board.');
+        db.prepare('DELETE FROM movement WHERE application_id=?').run(card.id);
+        db.prepare('DELETE FROM application WHERE id=?').run(card.id);
+      }else db.prepare('DELETE FROM match_review WHERE id=?').run(review.id);
+    }else if (['add','save','skip'].includes(input.action)) {
       const results=recommendations(db,catalog,getProfile(db,profileId));
       const pair=[...results.listed,...results.explore].find(m=>m.companyId===input.companyId &&
         (input.founderId===undefined || m.founderId===input.founderId) && (input.roleId===undefined || m.roleId===input.roleId));
@@ -59,12 +69,22 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
       const existing = db.prepare('SELECT id FROM application WHERE profile_id=? AND company_id=? AND founder_id=? AND role_id=?')
         .get(profileId, pair.companyId, pair.founderId, pair.roleId);
       id = existing?.id ?? randomUUID();
-      if (!existing) {
+      if(input.action==='save' || input.action==='skip'){
+        requireThat(!existing,'This opportunity is already on your board.');
+        const reviewed=db.prepare('SELECT 1 FROM match_review WHERE profile_id=? AND company_id=? AND founder_id=? AND role_id=?')
+          .get(profileId,pair.companyId,pair.founderId,pair.roleId);
+        requireThat(!reviewed,'This match already has a review decision.');
+      }
+      if (!existing && input.action!=='skip') {
         db.prepare('INSERT INTO application(id,profile_id,project_id,company_id,founder_id,role_id) VALUES (?,?,?,?,?,?)')
           .run(id, profileId, projectId, pair.companyId, pair.founderId, pair.roleId);
         db.prepare('INSERT INTO movement(application_id,stage) VALUES (?,?)').run(id, 'shortlist');
-      } else if(input.projectId) {
+      } else if(existing && input.projectId) {
         db.prepare('UPDATE application SET project_id=?,revision=revision+1 WHERE id=? AND project_id<>?').run(projectId,id,projectId);
+      }
+      if(input.action==='save'||input.action==='skip'){
+        db.prepare('INSERT INTO match_review(id,profile_id,company_id,founder_id,role_id,application_id) VALUES (?,?,?,?,?,?)')
+          .run(randomUUID(),profileId,pair.companyId,pair.founderId,pair.roleId,input.action==='save'?id:null);
       }
     } else {
       const card = cardDetails(db, catalog, id,profileId);

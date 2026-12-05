@@ -36,10 +36,34 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
       'C:/Program Files/Google/Chrome/Application/chrome.exe',
       'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p && existsSync(p));
     browser = await chromium.launch({executablePath:installed});
-    const page = await browser.newPage({viewport:{width:1360,height:880}});
+    const page = await browser.newPage({viewport:{width:1360,height:880},hasTouch:true});
     await page.goto(url);
     await page.getByRole('button',{name:'Add opportunity'}).first().click();
-    await page.locator('.pick').filter({hasText:'Coulomb AI'}).getByRole('button',{name:'Add to shortlist'}).click();
+    const firstPick=page.locator('.pick').filter({hasText:'Coulomb AI'});
+    const xy=await page.locator('.pick').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().left));
+    assert.equal(new Set(xy).size,3);
+    await firstPick.getByRole('button',{name:'Skip',exact:true}).press('Enter');
+    await page.getByRole('button',{name:'Undo'}).press('Enter');
+    await page.setViewportSize({width:390,height:844});
+    const session=await page.context().newCDPSession(page);
+    async function swipe(dx){
+      const heading=firstPick.getByRole('heading',{name:'Coulomb AI'});
+      await heading.scrollIntoViewIfNeeded();
+      const rect=await heading.boundingBox();
+      const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+      for(const [type,offset] of [['touchStart',0],['touchMove',dx],['touchEnd',dx]]){
+        await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:x+offset,y}]});
+      }
+    }
+    await swipe(-95);
+    await page.getByText('Coulomb AI · Skipped',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Undo'}).tap();
+    await firstPick.waitFor();
+    await swipe(95);
+    await page.getByRole('button',{name:'Undo'}).tap();
+    await page.setViewportSize({width:1360,height:880});
+    await firstPick.getByRole('button',{name:'Save',exact:true}).press('Enter');
+    await page.getByRole('button',{name:'Open card'}).click();
     await page.getByLabel('Application stage').selectOption('preparing');
     await page.getByRole('button',{name:'Create draft'}).click();
     await page.getByLabel('Subject',{exact:true}).fill('Battery dashboard walkthrough');
@@ -77,7 +101,8 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.getByRole('button',{name:'Listed internships',exact:true}).click();
     await page.getByText('No current listing matches',{exact:false}).waitFor();
     await page.getByRole('button',{name:'Explore founders'}).click();
-    await page.locator('.pick').filter({hasText:'Coulomb AI'}).getByRole('button',{name:'Add to shortlist'}).click();
+    await page.locator('.pick').filter({hasText:'Coulomb AI'}).getByRole('button',{name:'Save',exact:true}).click();
+    await page.getByRole('button',{name:'Open card'}).click();
     await page.getByRole('button',{name:'Create draft'}).click();
     const message=page.getByRole('textbox',{name:'Message',exact:true});
     assert.match(await message.inputValue(),/I tested battery temperature alerts/);

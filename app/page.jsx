@@ -16,7 +16,7 @@ function CompanyMark({match}) {
 function Drawer({title,close,children}) {
   const dialog = useRef(null);
   useEffect(()=>{ const el = dialog.current; el.showModal(); return ()=>el.close(); },[]);
-  return <dialog ref={dialog} aria-label={title} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}}>
+  return <dialog ref={dialog} className={title==='Add an opportunity'?'compare':''} aria-label={title} onCancel={e=>{e.preventDefault();close();}} onClick={e=>{if(e.target===dialog.current)close();}}>
     <div className="sheet"><header className="sheet-head"><strong>{title}</strong><button className="close" aria-label="Close panel" onClick={close}>×</button></header>{children}</div>
   </dialog>;
 }
@@ -127,7 +127,7 @@ export default function Board() {
       <ProfileEditor initial={panel==='create'?null:data.profile} projects={panel==='create'?[]:data.projects}
         sample={panel==='profile' && !!data.profile.is_sample} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile},panel==='create'?'personal':data.profile.id)}
         onDelete={()=>act({action:'delete',confirmed:true})}/></Drawer>}
-    {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} edit={()=>setPanel('profile')}/></Drawer>}
+    {panel==='new' && <Drawer title="Add an opportunity" close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} edit={()=>setPanel('profile')} openCard={setPanel}/></Drawer>}
     {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} act={act} busy={busy}/></Drawer>}
   </>;
 }

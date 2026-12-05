@@ -67,3 +67,10 @@ summary{cursor:pointer}
 .account select{width:auto;max-width:150px;font-size:.85rem}
 .actions [aria-pressed=true]{background:var(--green);color:white}
 @media(max-width:600px){nav>.nav-divider+span{display:none}.account select{max-width:125px}}
+.review-feedback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+.review-feedback span{color:var(--green);font-weight:600}
+.swipe-hint{display:none}
+.match-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.match-grid .pick{margin:0;min-width:0;overflow-wrap:anywhere;touch-action:pan-y}
+dialog.compare{width:min(1100px,100%)}
+@media(max-width:720px){.swipe-hint{display:block}.match-grid{grid-template-columns:1fr}}
