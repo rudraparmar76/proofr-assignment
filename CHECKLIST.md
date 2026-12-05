@@ -1,10 +1,14 @@
 # Build and release checklist
 
-Use this checklist for each release. Record the date, seed revision, commands, observed counts and unresolved issues in the release notes. An unchecked box is work to perform. These boxes do not assert that the application has shipped.
+Update this checklist in the same commit as each verified deliverable. If an item is only partly complete, split it and leave the remaining work open. Record the date, seed revision, commands, observed counts and unresolved issues in the release notes.
+
+Phase 1 was verified on 5 December 2026 against seed commit `7921cf9`. Checked items below refer to that snapshot. [Verification and demo sources](docs/phase-1.md)
 
 ## 1. Before research
 
-- [ ] Choose the applicant’s genuine target sectors and define India inclusion criteria. Identify gaps by discipline, geography, work mode and employer size.
+- [x] Define the India operations criteria and document coverage gaps for the next research batch. [Catalog research decisions](data/README.md)
+- [ ] Record the applicant’s genuine target sectors and reasons for choosing them.
+- [ ] Complete the applicant’s signed-in Mapped walkthrough and record firsthand observations.
 - [ ] Check permitted sources. Open a batch log for sources examined, accepted/held candidates, reasons, time and expenses.
 - [ ] Deduplicate the proposed company against canonical domain and known aliases. Reuse stable IDs for updates.
 
@@ -19,21 +23,25 @@ Use this checklist for each release. Record the date, seed revision, commands, o
 
 ## 3. Build and refresh the snapshot
 
-- [ ] Change the JSON, then run `python scripts/build_catalog.py` and `python scripts/build_catalog.py --check` from the repository root.
-- [ ] Inspect `internship_review` for role-specific openings, closures, unknown modes, expired deadlines and listings due for recheck. Reopen every active role used in the demo.
-- [ ] Inspect `founder_coverage`; direct + shared hiring inbox/form + directory only + unresolved must equal distinct founder records. Multiple contacts for one person count once.
-- [ ] Review changed high-impact sources. Confirm that a second build produces the same logical records. Confirm a broken source reference fails and leaves the valid snapshot intact.
-- [ ] Publish aggregate coverage and costs with denominators. Identify segments the sample underrepresents and the next research batch. Keep source checks and research labor separate from model inference.
+- [x] Build from the JSON seed with `python scripts/build_catalog.py` and verify with `python scripts/build_catalog.py --check`. Repeat after seed edits.
+- [x] Inspect `internship_review` for status, mode and freshness. Reopen the demo sources. The snapshot returned nine listed roles and one closed role.
+- [x] Reconcile `founder_coverage` against all 31 people. Four had a direct address, 16 had a hiring inbox or form, 11 had a directory only and zero were unresolved.
+- [x] Review the demo evidence, verify a repeat build against the seed and confirm that a broken source reference leaves the valid snapshot intact.
+- [x] Publish coverage with denominators and identify the next research batch. [Catalog coverage and gaps](data/README.md)
+- [ ] Estimate cost per 1,000 attempted founders from a metered batch, including unsuccessful attempts. The baseline batch did not capture labor time.
 
 ## 4. Build and test the experience
 
-- [ ] Clean setup runs with no API key. A real sample and a manual/pasted résumé both reach a shortlist. Unreadable PDFs can recover through paste.
+- [x] Run setup from a clean checkout without an API key. Seed the fictional Riya profile and three projects. Verify that rerunning setup preserves edited contributions.
+- [ ] Take a real sample and a manual/pasted résumé through to a shortlist. On an unreadable PDF, recover through paste.
 - [ ] Each match shows candidate evidence, company evidence, founder role, hiring status and route. A remote marketing listing cannot satisfy a remote software-engineering search.
 - [ ] A closed internship remains inspectable but is excluded from open-role results. A company with no researched listing can still appear for exploration.
 - [ ] Switch between two résumé projects, save, reopen and draft. Verify the draft follows the saved choice. Skip and Undo work by touch and keyboard.
 - [ ] Change a contributing fact; the old approval expires. Unsupported metrics or individual ownership do not appear. Manual drafting works if the LLM hits quota.
 - [ ] Test server-side recipient enforcement, repeat clicks, refresh, ambiguous transport failure and wrong client-supplied recipient. Inspect one actual self-test receipt. Never exercise founder addresses.
-- [ ] Keep runtime data separate from the seed. Rebuild while a saved draft exists and confirm it survives. Public artifacts contain no secrets, actual CVs or identifying participant notes.
+- [x] Open the research catalog read-only, rebuild it and confirm the private runtime database containing the sample profile and projects stays byte-for-byte intact.
+- [x] Verify Git ignores the runtime database, local configuration and private résumé folder.
+- [ ] Rebuild while a saved draft exists and confirm the draft survives. Inspect the final submission artifacts for secrets, actual CVs and identifying participant notes.
 
 ## 5. Hand off to Proofr
 
