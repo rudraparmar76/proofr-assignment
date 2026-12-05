@@ -46,10 +46,10 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA application_id = ${runtimeId};
         PRAGMA user_version = 1;
       `);
-    } else if (id !== runtimeId || (version !== 1 && version !== 2)) {
+    } else if (id !== runtimeId || ![1,2,3].includes(Number(version))) {
       throw new Error('Unrecognized private database or unsupported schema version.');
     }
-    if (version !== 2) {
+    if (Number(version) < 2) {
       db.exec(`
         CREATE TABLE application (
           id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, project_id TEXT NOT NULL,
@@ -78,6 +78,20 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA user_version = 2;
       `);
     }
+    if (Number(version) < 3) {
+      db.exec(`
+        ALTER TABLE profile ADD COLUMN education TEXT NOT NULL DEFAULT '';
+        ALTER TABLE profile ADD COLUMN employers TEXT NOT NULL DEFAULT '';
+        ALTER TABLE profile ADD COLUMN skills TEXT NOT NULL DEFAULT '';
+        ALTER TABLE profile ADD COLUMN interests TEXT NOT NULL DEFAULT '';
+        ALTER TABLE profile ADD COLUMN goal TEXT NOT NULL DEFAULT 'Discuss relevant work';
+        ALTER TABLE profile ADD COLUMN paid_only INTEGER NOT NULL DEFAULT 0 CHECK(paid_only IN (0,1));
+        ALTER TABLE profile ADD COLUMN version INTEGER NOT NULL DEFAULT 1;
+        ALTER TABLE project ADD COLUMN original TEXT NOT NULL DEFAULT '';
+        UPDATE project SET original=contribution;
+        PRAGMA user_version=3;
+      `);
+    }
     db.exec('COMMIT');
     return db;
   } catch (error) {
@@ -103,9 +117,9 @@ export function seedSample(db: DatabaseSync, sample: SampleProfile) {
       VALUES (?, ?, 1, ?, ?, ?) ON CONFLICT (id) DO NOTHING
     `).run(sample.id, sample.name, sample.track, sample.location, sample.workMode);
     if (inserted.changes) {
-      const insert = db.prepare('INSERT INTO project (profile_id, id, name, contribution) VALUES (?, ?, ?, ?)');
+      const insert = db.prepare('INSERT INTO project (profile_id, id, name, contribution, original) VALUES (?, ?, ?, ?, ?)');
       for (const project of sample.projects) {
-        insert.run(sample.id, project.id, project.name, project.contribution);
+        insert.run(sample.id, project.id, project.name, project.contribution, project.contribution);
       }
     }
     db.exec('COMMIT');

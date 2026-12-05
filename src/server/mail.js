@@ -32,12 +32,12 @@ export async function dispatch(config, message, directory = join(process.env.PRO
   if (!receipt.accepted?.includes(config.recipient)) throw new Error('Acceptance unclear.');
 }
 
-export async function sendTest(db, catalog, input, config, deliver = dispatch) {
+export async function sendTest(db, catalog, input, config, deliver = dispatch,profileId) {
   if (Object.keys(input).some(k => !['action','id','revision','evidence','attemptKey'].includes(k)) ||
       typeof input.attemptKey !== 'string' || !/^[0-9a-f-]{36}$/i.test(input.attemptKey)) {
     throw new BoardError('Self-test requests accept only the reviewed card and attempt key.');
   }
-  const card = cardDetails(db, catalog, input.id);
+  const card = cardDetails(db, catalog, input.id,profileId);
   if (!card.body || card.stale || card.revision !== input.revision || input.evidence !== card.evidence || !card.match.eligible)
     throw new BoardError('Review the latest card evidence and saved draft before sending.');
   const hash = digest(card.subject,card.body,card.evidence);

@@ -34,6 +34,8 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## 4. Build and test the experience
 
+- [x] Exercise deterministic founder–project scoring, independent role eligibility, confirmed personal profile storage and deletion, and preservation of the selected project and outreach goal in a draft.
+
 - [x] Run setup from a clean checkout without an API key. Seed the fictional Riya profile and three projects. Verify that rerunning setup preserves edited contributions.
 - [ ] Take a real sample and a manual/pasted résumé through to a shortlist. On an unreadable PDF, recover through paste.
 - [ ] Each match shows candidate evidence, company evidence, founder role, hiring status and route. A remote marketing listing cannot satisfy a remote software-engineering search.
