@@ -17,7 +17,7 @@
           "key": "profile",
           "url": "https://www.ycombinator.com/companies/coulomb-ai",
           "locator": "Active Founders; company location; battery observability product.",
-          "reviewed_on": "2026-12-05"
+          "reviewed_on": "2026-12-06"
         },
         {
           "key": "careers",
@@ -29,7 +29,7 @@
           "key": "marketing",
           "url": "https://coulomb.ai/JoinUs/MarketingIntern",
           "locator": "Role lists marketing, remote work, six months, an apply link, and the Bangalore development center.",
-          "reviewed_on": "2026-12-05"
+          "reviewed_on": "2026-12-06"
         }
       ],
       "founders": [
@@ -191,7 +191,7 @@
           "key": "intern",
           "url": "https://mytribe.in/careers/engineering-intern",
           "locator": "Engineering internship is closed after hires; Bengaluru onsite.",
-          "reviewed_on": "2026-12-05"
+          "reviewed_on": "2026-12-06"
         },
         {
           "key": "careers",
@@ -1056,7 +1056,7 @@
           "key": "full-stack",
           "url": "https://pradrix.com/careers/full-stack-engineer-intern",
           "locator": "Remote India internship for API, backend and frontend work; fixed three-month unpaid terms.",
-          "reviewed_on": "2026-12-05"
+          "reviewed_on": "2026-12-06"
         },
         {
           "key": "office",

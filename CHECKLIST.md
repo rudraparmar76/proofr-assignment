@@ -25,6 +25,8 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## 3. Build and refresh the snapshot
 
+- [x] On 6 December, recheck the three Phase 3 demo listings and the Coulomb founder profile, rebuild the seed and verify the snapshot. The catalog retains nine listed roles and one explicit closure.
+
 - [x] Build from the JSON seed with `python scripts/build_catalog.py` and verify with `python scripts/build_catalog.py --check`. Repeat after seed edits.
 - [x] Inspect `internship_review` for status, mode and freshness. Reopen the demo sources. The snapshot returned nine listed roles and one closed role.
 - [x] Reconcile `founder_coverage` against all 31 people. Four had a direct address, 16 had a hiring inbox or form, 11 had a directory only and zero were unresolved.
