@@ -1,0 +1,1284 @@
+{
+  "schema_version": 1,
+  "companies": [
+    {
+      "id": "coulomb",
+      "name": "Coulomb AI",
+      "domain": "coulomb.ai",
+      "theme": "Battery analytics",
+      "product": "Battery monitoring and predictive analytics for EVs.",
+      "product_source": "profile",
+      "india_operations": "Bangalore development center",
+      "india_source": "marketing",
+      "curation_reason": "Compare time-series anomaly and battery-monitoring projects.",
+      "research_note": "A listed remote marketing internship does not establish an engineering internship.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/coulomb-ai",
+          "locator": "Active Founders; company location; battery observability product.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://www.coulomb.ai/JoinUs",
+          "locator": "Engineering roles in Bengaluru and an internship category; captured listing does not identify an internship title.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "marketing",
+          "url": "https://coulomb.ai/JoinUs/MarketingIntern",
+          "locator": "Role lists marketing, remote work, six months, an apply link, and the Bangalore development center.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "santanu-mondal",
+          "name": "Santanu Mondal",
+          "role": "Co-founder and CTO",
+          "background": "Battery management and charging systems.",
+          "source": "profile"
+        },
+        {
+          "id": "khushboo-shrivastava",
+          "name": "Khushboo Shrivastava",
+          "role": "Co-founder and CEO",
+          "background": "Data science and automotive software.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "marketing-intern",
+          "title": "Marketing Intern",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "Remote; region unspecified",
+          "conditions": "Six months. Marketing role; eligibility for a particular country is unspecified.",
+          "source": "marketing",
+          "track": "marketing",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://www.coulomb.ai/JoinUs",
+          "purpose": "Current role directory",
+          "founder_id": null,
+          "opportunity_id": null
+        },
+        {
+          "kind": "application_page",
+          "source": "marketing",
+          "destination": "https://coulomb.ai/JoinUs/MarketingIntern",
+          "purpose": "Use the marketing role’s apply link.",
+          "founder_id": null,
+          "opportunity_id": "marketing-intern"
+        }
+      ]
+    },
+    {
+      "id": "envisstack",
+      "name": "Envisstack",
+      "domain": "envisstack.com",
+      "theme": "Enterprise AI",
+      "product": "Builds and evaluates AI systems integrated with existing business software.",
+      "product_source": "about",
+      "india_operations": "Mumbai",
+      "india_source": "about",
+      "curation_reason": "Useful for matching document extraction, retrieval and evaluation projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://envisstack.com/about/",
+          "locator": "Founders section identifies both leaders, their remits and professional addresses; Mumbai operating base.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "intern",
+          "url": "https://envisstack.com/careers/ai-intern/",
+          "locator": "Six-month paid AI internship, Mumbai hybrid; application form and email instructions.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "samarth-more",
+          "name": "Samarth More",
+          "role": "Co-founder and director of technology",
+          "background": "Leads engineering and system evaluation.",
+          "source": "about"
+        },
+        {
+          "id": "neha-melkani",
+          "name": "Neha Melkani",
+          "role": "Co-founder and CEO",
+          "background": "Defines client objectives and delivery measures.",
+          "source": "about"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "ai-intern",
+          "title": "AI Intern",
+          "status": "listed",
+          "work_mode": "hybrid",
+          "location": "Mumbai",
+          "conditions": "Six months; final-year or recent graduates, or equivalent demonstrable work.",
+          "source": "intern",
+          "track": "engineering",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "founder_email",
+          "source": "about",
+          "destination": "samarth@envisstack.com",
+          "purpose": "Published professional address",
+          "founder_id": "samarth-more",
+          "opportunity_id": null
+        },
+        {
+          "kind": "founder_email",
+          "source": "about",
+          "destination": "neha@envisstack.com",
+          "purpose": "Published professional address",
+          "founder_id": "neha-melkani",
+          "opportunity_id": null
+        },
+        {
+          "kind": "hiring_email",
+          "source": "intern",
+          "destination": "careers@envisstack.com",
+          "purpose": "Applications; use the stated subject and attach CV.",
+          "founder_id": null,
+          "opportunity_id": "ai-intern"
+        },
+        {
+          "kind": "application_page",
+          "source": "intern",
+          "destination": "https://envisstack.com/careers/ai-intern/",
+          "purpose": "Role application form",
+          "founder_id": null,
+          "opportunity_id": "ai-intern"
+        }
+      ]
+    },
+    {
+      "id": "mytribe",
+      "name": "mytribe",
+      "domain": "mytribe.in",
+      "theme": "Services marketplace",
+      "product": "Matches customers with experts using software and AI-assisted workflows.",
+      "product_source": "team",
+      "india_operations": "Bengaluru",
+      "india_source": "team",
+      "curation_reason": "Useful negative case for an AI-project match with a closed onsite role.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "team",
+          "url": "https://mytribe.in/team",
+          "locator": "Founders and team in Bengaluru; Kamat leads growth, Poddar operations, Thakkar product and engineering.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "intern",
+          "url": "https://mytribe.in/careers/engineering-intern",
+          "locator": "Engineering internship is closed after hires; Bengaluru onsite.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://mytribe.in/careers",
+          "locator": "Role-specific statuses; careers team invites general introductions at its hello address.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "lavish-thakkar",
+          "name": "Lavish Thakkar",
+          "role": "Technical co-founder",
+          "background": "Product, engineering and AI.",
+          "source": "team"
+        },
+        {
+          "id": "ugam-kamat",
+          "name": "Ugam Kamat",
+          "role": "Co-founder",
+          "background": "Growth, content and fundraising.",
+          "source": "team"
+        },
+        {
+          "id": "kushank-poddar",
+          "name": "Kushank Poddar",
+          "role": "Co-founder",
+          "background": "Strategy and operations.",
+          "source": "team"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "engineering-intern",
+          "title": "Engineering Intern",
+          "status": "closed",
+          "work_mode": "onsite",
+          "location": "Bengaluru",
+          "conditions": "Employer states the positions were filled.",
+          "source": "intern",
+          "track": "engineering",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "hiring_email",
+          "source": "careers",
+          "destination": "hello@mytribe.in",
+          "purpose": "General careers introduction only; engineering internship closed.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "brixi",
+      "name": "BrixiAI",
+      "domain": "brixi.ai",
+      "theme": "Revenue software",
+      "product": "Connects customer conversations, CRM updates and follow-up workflows.",
+      "product_source": "about",
+      "india_operations": "Bengaluru base",
+      "india_source": "careers",
+      "curation_reason": "Distinguishes a remote founder’s-office role from software engineering.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://brixi.ai/about-us",
+          "locator": "Founder and CEO; product connects sales communication and CRM.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://brixi.ai/careers",
+          "locator": "Names Bengaluru base and remote roles.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "intern",
+          "url": "https://brixi.ai/careers/founders-office-intern",
+          "locator": "Role details list internship, remote/Bengaluru, 0–2 years, and application inbox.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "sonu-kumar",
+          "name": "Sonu Kumar",
+          "role": "Founder and CEO",
+          "background": "Started Brixi to improve handoffs across sales channels.",
+          "source": "about"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "founders-office",
+          "title": "Founder’s Office Intern",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "Bengaluru / remote",
+          "conditions": "Research, operations and communication; 0–2 years.",
+          "source": "intern",
+          "track": "operations",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "hiring_email",
+          "source": "intern",
+          "destination": "careers@brixi.ai",
+          "purpose": "Include résumé, role title and introduction.",
+          "founder_id": null,
+          "opportunity_id": "founders-office"
+        }
+      ]
+    },
+    {
+      "id": "skcript",
+      "name": "Skcript",
+      "domain": "skcript.com",
+      "theme": "AI engineering",
+      "product": "Builds AI products with an engineering team in Chennai.",
+      "product_source": "intern",
+      "india_operations": "Chennai",
+      "india_source": "intern",
+      "curation_reason": "Matches hands-on AI projects and tests respect for application instructions.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "intern",
+          "url": "https://www.skcript.com/careers/ai-engineering-intern",
+          "locator": "Founder message, Chennai office attendance, project questions and company application form.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "culture",
+          "url": "https://www.skcript.com/company/culture",
+          "locator": "Company page attributes a professional address to Karthik Kamalakannan.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "karthik-kamalakannan",
+          "name": "Karthik Kamalakannan",
+          "role": "Founder and CEO",
+          "background": "Founder named on internship page.",
+          "source": "intern"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "ai-engineering",
+          "title": "AI Engineering Intern",
+          "status": "listed",
+          "work_mode": "hybrid",
+          "location": "Chennai",
+          "conditions": "Office at least three days weekly. Applicant should write their own answers.",
+          "source": "intern",
+          "track": "engineering",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "application_page",
+          "source": "intern",
+          "destination": "https://www.skcript.com/careers/ai-engineering-intern",
+          "purpose": "Employer requests the candidate’s own answers.",
+          "founder_id": null,
+          "opportunity_id": "ai-engineering"
+        },
+        {
+          "kind": "founder_email",
+          "source": "culture",
+          "destination": "karthik@skcript.com",
+          "purpose": "Professional address. Use the internship form for applications.",
+          "founder_id": "karthik-kamalakannan",
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "signoz",
+      "name": "SigNoz",
+      "domain": "signoz.io",
+      "theme": "Developer tools",
+      "product": "Helps developers inspect signals from observability systems.",
+      "product_source": "about",
+      "india_operations": "Distributed team in India and the United States",
+      "india_source": "team",
+      "curation_reason": "Matches tracing, distributed systems and observability projects.",
+      "research_note": "CTO contact display and linked address disagree. Withhold direct address for that founder.",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://signoz.io/about-us/",
+          "locator": "Founder bios, observability focus, CEO address and inconsistent email presentation under CTO.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "team",
+          "url": "https://www.ycombinator.com/companies/signoz/jobs/2kON1wN-don-t-see-your-role-apply-here",
+          "locator": "Company describes an India/US team. This speculative posting is labelled full-time.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/signoz/jobs",
+          "locator": "Company job directory, including roles with location restrictions.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "pranay-prateek",
+          "name": "Pranay Prateek",
+          "role": "Co-founder and CEO",
+          "background": "Product and observability.",
+          "source": "about"
+        },
+        {
+          "id": "ankit-nayan",
+          "name": "Ankit Nayan",
+          "role": "Co-founder and CTO",
+          "background": "Distributed systems and microservices.",
+          "source": "about"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "founder_email",
+          "source": "about",
+          "destination": "pranay@signoz.io",
+          "purpose": "Displayed consistently for the CEO.",
+          "founder_id": "pranay-prateek",
+          "opportunity_id": null
+        },
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/signoz/jobs",
+          "purpose": "Review individual role constraints.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "frappe",
+      "name": "Frappe",
+      "domain": "frappe.io",
+      "theme": "Business software",
+      "product": "Builds an ERP system and application framework.",
+      "product_source": "founder",
+      "india_operations": "Mumbai",
+      "india_source": "office",
+      "curation_reason": "Matches ERP, workflow and open-source business software projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "founder",
+          "url": "https://frappe.io/about/rushabh-mehta",
+          "locator": "Founder describes building Frappe Framework and ERP.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "office",
+          "url": "https://frappe.io/contact",
+          "locator": "Office address in Mumbai.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "roles",
+          "url": "https://frappe.io/careers/open-positions",
+          "locator": "Official openings page includes a full-time open-ended position.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "apply",
+          "url": "https://frappe.io/join-us/new",
+          "locator": "General application asks candidates to answer in their own voice and discourages ChatGPT.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "rushabh-mehta",
+          "name": "Rushabh Mehta",
+          "role": "Founder",
+          "background": "Built the framework and ERP software.",
+          "source": "founder"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "application_page",
+          "source": "apply",
+          "destination": "https://frappe.io/join-us/new",
+          "purpose": "Employer discourages AI-written application answers.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "razorpay",
+      "name": "Razorpay",
+      "domain": "razorpay.com",
+      "theme": "Payments",
+      "product": "Provides payment acceptance, processing and disbursement tools.",
+      "product_source": "careers",
+      "india_operations": "Bengaluru",
+      "india_source": "careers",
+      "curation_reason": "Matches payment APIs and merchant transaction projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "leaders",
+          "url": "https://razorpay.com/newsroom/leadership-team/",
+          "locator": "Leadership lists Mathur as co-founder/CEO and Kumar as co-founder/MD.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://razorpay.com/careers/",
+          "locator": "Payments suite, company jobs and Bengaluru address.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "harshil-mathur",
+          "name": "Harshil Mathur",
+          "role": "Co-founder and CEO",
+          "background": "Company leadership.",
+          "source": "leaders"
+        },
+        {
+          "id": "shashank-kumar",
+          "name": "Shashank Kumar",
+          "role": "Co-founder and MD",
+          "background": "Company leadership.",
+          "source": "leaders"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://razorpay.com/careers/",
+          "purpose": "Official vacancies directory.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "name": "Loop Health",
+      "domain": "loophealth.com",
+      "theme": "Employee health",
+      "product": "Combines healthcare services and employer health insurance.",
+      "product_source": "profile",
+      "india_operations": "Pune team",
+      "india_source": "profile",
+      "curation_reason": "Matches benefits platforms and healthcare operations projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/loop-health",
+          "locator": "Pune team, preventive care and primary care for employees; founders named.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "story",
+          "url": "https://www.loophealth.com/our-story",
+          "locator": "Invites candidates to write if their role is unlisted.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "release",
+          "url": "https://www.loophealth.com/post/medline-india-selects-loop-health-as-health-benefits-partner",
+          "locator": "Company identifies Mayank Kale and Ryan Singh as founders.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "ryan-singh",
+          "name": "Ryan Singh",
+          "role": "Co-founder",
+          "background": "Healthcare and insurance operations.",
+          "source": "profile"
+        },
+        {
+          "id": "mayank-kale",
+          "name": "Mayank Kale",
+          "role": "Co-founder",
+          "background": "Employer health benefits.",
+          "source": "release"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "hiring_email",
+          "source": "story",
+          "destination": "joinus@loophealth.com",
+          "purpose": "Accepts speculative introductions.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "clear",
+      "name": "Clear",
+      "domain": "clear.in",
+      "theme": "Tax and compliance",
+      "product": "Builds software for invoicing, tax and financial compliance.",
+      "product_source": "careers",
+      "india_operations": "Bengaluru",
+      "india_source": "profile",
+      "curation_reason": "Matches invoice ingestion and tax automation projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/cleartax",
+          "locator": "Bengaluru location and founder list with roles.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://www.clear.in/s/careers",
+          "locator": "Financial product categories and invitation to email résumés to the ClearTax domain.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "archit-gupta",
+          "name": "Archit Gupta",
+          "role": "Founder",
+          "background": "Founder listed under company profile.",
+          "source": "profile"
+        },
+        {
+          "id": "srivatsan-chari",
+          "name": "Srivatsan Chari",
+          "role": "Founder",
+          "background": "Product background listed on company profile.",
+          "source": "profile"
+        },
+        {
+          "id": "ankit-solanki",
+          "name": "Ankit Solanki",
+          "role": "Founder",
+          "background": "Engineering leadership listed on company profile.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "hiring_email",
+          "source": "careers",
+          "destination": "careers@cleartax.in",
+          "purpose": "Official résumé inbox on the legacy brand domain.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "khatabook",
+      "name": "Khatabook",
+      "domain": "khatabook.com",
+      "theme": "Merchant software",
+      "product": "Provides mobile digital ledgers for merchant credit and debit entries.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru",
+      "india_source": "office",
+      "curation_reason": "Matches mobile bookkeeping for small merchants.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/khatabook",
+          "locator": "Merchant ledger product and founder Ravish Naresh.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "office",
+          "url": "https://khatabook.com/contact/",
+          "locator": "Bengaluru office; feedback address is for support.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://khatabook.com/hiring/",
+          "locator": "Recruitment directory and location filters.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "ravish-naresh",
+          "name": "Ravish Naresh",
+          "role": "Founder",
+          "background": "Company profile lists founder/CEO.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://khatabook.com/hiring/",
+          "purpose": "Employer career listings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "karbon",
+      "name": "Karbon",
+      "domain": "karboncard.com",
+      "theme": "Business finance",
+      "product": "Provides vendor payments, corporate cards and outward remittances.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru",
+      "india_source": "office",
+      "curation_reason": "Matches foreign payment and spend-management workflows.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/karbon-card",
+          "locator": "Lists Pei-fu Hsieh and business payment products.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "office",
+          "url": "https://www.karboncard.com/contact",
+          "locator": "Bengaluru office; listed sales and support inboxes serve customers.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://www.karboncard.com/about",
+          "locator": "Company career page with a current openings section.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "pei-fu-hsieh",
+          "name": "Pei-fu Hsieh",
+          "role": "Founder",
+          "background": "Prior fintech and venture experience.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://www.karboncard.com/about",
+          "purpose": "Career directory only; no specific internship established.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "plum",
+      "name": "Plum",
+      "domain": "plumhq.com",
+      "theme": "Employee benefits",
+      "product": "Builds employee insurance, care and benefits products.",
+      "product_source": "about",
+      "india_operations": "Bengaluru",
+      "india_source": "about",
+      "curation_reason": "Matches claims, benefits administration and customer access projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://www.plumhq.com/about",
+          "locator": "Both co-founders, health benefits product and Bengaluru address.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://www.plumhq.com/careers",
+          "locator": "Official link to open roles.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "founder-note",
+          "url": "https://www.plumhq.com/blog/plum-also-does-personal",
+          "locator": "Founder-authored product note invites candidates to write to a shared hiring inbox.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "abhishek-poddar",
+          "name": "Abhishek Poddar",
+          "role": "Co-founder",
+          "background": "Employee health benefits.",
+          "source": "about"
+        },
+        {
+          "id": "saurabh-arora",
+          "name": "Saurabh Arora",
+          "role": "Co-founder",
+          "background": "Employee health benefits.",
+          "source": "about"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://www.plumhq.com/careers",
+          "purpose": "Official current jobs directory.",
+          "founder_id": null,
+          "opportunity_id": null
+        },
+        {
+          "kind": "hiring_email",
+          "source": "founder-note",
+          "destination": "join@plumhq.com",
+          "purpose": "Shared recruitment address published by the co-founder; reconfirm for a specific role.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "domain": "postman.com",
+      "theme": "Developer tools",
+      "product": "Helps teams build and test APIs together.",
+      "product_source": "about",
+      "india_operations": "Bangalore office; global headquarters in San Francisco",
+      "india_source": "office",
+      "curation_reason": "Matches API testing, developer experience and collaboration projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://www.postman.com/company/about-postman/",
+          "locator": "API product and founding team.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "office",
+          "url": "https://www.postman.com/company/contact-us/",
+          "locator": "India office differentiated from US headquarters.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://www.postman.com/company/careers/open-positions/",
+          "locator": "Official vacancies; includes Bangalore listings.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "abhinav-asthana",
+          "name": "Abhinav Asthana",
+          "role": "Co-founder and CEO",
+          "background": "Started the API testing tool.",
+          "source": "about"
+        },
+        {
+          "id": "ankit-sobti",
+          "name": "Ankit Sobti",
+          "role": "Co-founder",
+          "background": "Member of the founding team.",
+          "source": "about"
+        },
+        {
+          "id": "abhijit-kane",
+          "name": "Abhijit Kane",
+          "role": "Co-founder",
+          "background": "Member of the founding team.",
+          "source": "about"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://www.postman.com/company/careers/open-positions/",
+          "purpose": "Check location for each vacancy.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "pixxel",
+      "name": "Pixxel",
+      "domain": "pixxel.space",
+      "theme": "Earth observation",
+      "product": "Builds hyperspectral satellites and tools to interpret Earth observation data.",
+      "product_source": "about",
+      "india_operations": "Bengaluru",
+      "india_source": "about",
+      "curation_reason": "Matches geospatial analytics, satellite imagery and sensor calibration projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://www.pixxel.space/about-us",
+          "locator": "Company timeline documents Bengaluru facilities and hyperspectral satellites.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "team",
+          "url": "https://www.pixxel.space/team",
+          "locator": "Lists Awais Ahmed and Kshitij Khandelwal with executive roles.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://www.pixxel.space/careers",
+          "locator": "Careers listing for Science Programme and Partnerships intern in Bengaluru; work mode unspecified.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "kshitij-khandelwal",
+          "name": "Kshitij Khandelwal",
+          "role": "Founder and CTO",
+          "background": "Technical leadership.",
+          "source": "team"
+        },
+        {
+          "id": "awais-ahmed",
+          "name": "Awais Ahmed",
+          "role": "Founder and CEO",
+          "background": "Company leadership.",
+          "source": "team"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "science-partnerships",
+          "title": "Intern – Science Programme and Partnerships",
+          "status": "listed",
+          "work_mode": "unknown",
+          "location": "Bengaluru",
+          "conditions": "Science and partnerships track. No remote arrangement established.",
+          "source": "careers",
+          "track": "science_partnerships",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://www.pixxel.space/careers",
+          "purpose": "Follow the role-specific listing.",
+          "founder_id": null,
+          "opportunity_id": "science-partnerships"
+        }
+      ]
+    },
+    {
+      "id": "niramai",
+      "name": "NIRAMAI",
+      "domain": "niramai.com",
+      "theme": "Medical imaging",
+      "product": "Develops AI-assisted technology for breast screening.",
+      "product_source": "founder",
+      "india_operations": "Bangalore",
+      "india_source": "founder",
+      "curation_reason": "Matches image analysis and medical screening software projects.",
+      "research_note": "",
+      "sources": [
+        {
+          "key": "founder",
+          "url": "https://niramai.com/team/geetha-manjunath/",
+          "locator": "Founder profile describes CEO/CTO role, screening technology and Bangalore-based company.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "careers",
+          "url": "https://niramai.com/career/",
+          "locator": "Official jobs archive and individual application links.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "geetha-manjunath",
+          "name": "Geetha Manjunath",
+          "role": "Founder, CEO and CTO",
+          "background": "Engineering and medical screening technology.",
+          "source": "founder"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "careers",
+          "destination": "https://niramai.com/career/",
+          "purpose": "Employer job archive; check individual role before applying.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "pradrix",
+      "name": "Pradrix",
+      "domain": "pradrix.com",
+      "theme": "Small-business software",
+      "product": "Builds AI-powered software for Indian MSMEs.",
+      "product_source": "full-stack",
+      "india_operations": "Jalandhar, Punjab",
+      "india_source": "operator",
+      "curation_reason": "Remote India engineering shortlisting with an explicit unpaid condition.",
+      "research_note": "Use the official role forms. The former named-founder bio redirects; no direct address is promoted.",
+      "sources": [
+        {
+          "key": "team",
+          "url": "https://pradrix.com/about",
+          "locator": "Founding team section identifies Rinku Diwakar.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "operator",
+          "url": "https://pradrix.com/terms",
+          "locator": "Operator section identifies Pradrix Technologies at NIT Jalandhar in Punjab.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "full-stack",
+          "url": "https://pradrix.com/careers/full-stack-engineer-intern",
+          "locator": "Remote India internship for API, backend and frontend work; fixed three-month unpaid terms.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "office",
+          "url": "https://pradrix.com/careers/founders-office-intern",
+          "locator": "Separate three-month unpaid remote India role focused on commercial operations.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "rinku-diwakar",
+          "name": "Rinku Diwakar",
+          "role": "Founding team member",
+          "background": "Named in the founding team section.",
+          "source": "team"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "full-stack",
+          "title": "Full Stack Engineer Intern",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "India",
+          "conditions": "Unpaid, three months. Relevant TypeScript or JavaScript project required.",
+          "source": "full-stack",
+          "track": "engineering",
+          "closes_on": null
+        },
+        {
+          "id": "founders-office",
+          "title": "Founder’s Office Intern",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "India",
+          "conditions": "Unpaid, three months. Commercial and operations track.",
+          "source": "office",
+          "track": "operations",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "application_page",
+          "source": "full-stack",
+          "destination": "https://pradrix.com/careers/full-stack-engineer-intern",
+          "purpose": "Apply through the form linked on this role page.",
+          "founder_id": null,
+          "opportunity_id": "full-stack"
+        },
+        {
+          "kind": "application_page",
+          "source": "office",
+          "destination": "https://pradrix.com/careers/founders-office-intern",
+          "purpose": "Use the separate founder’s-office application.",
+          "founder_id": null,
+          "opportunity_id": "founders-office"
+        }
+      ]
+    },
+    {
+      "id": "keploy",
+      "name": "Keploy",
+      "domain": "keploy.io",
+      "theme": "Developer tools",
+      "product": "Uses production traffic to produce regression tests.",
+      "product_source": "about",
+      "india_operations": "Bangalore engineering roles",
+      "india_source": "about",
+      "curation_reason": "Matches API testing and developer relations projects; work modes differ by role.",
+      "research_note": "Bangalore is the listed DevRel location. Remote terms on an adjacent marketing role do not transfer.",
+      "sources": [
+        {
+          "key": "about",
+          "url": "https://keploy.io/about",
+          "locator": "Developer Relation Engineer description names founder Neha Gupta, permits an intern, and specifies Bangalore. Digital Marketing independently lists Bangalore/Remote.",
+          "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "founder",
+          "url": "https://keploy.io/devscribe",
+          "locator": "Speaker bio identifies Neha Gupta as co-founder.",
+          "reviewed_on": "2026-12-05"
+        }
+      ],
+      "founders": [
+        {
+          "id": "neha-gupta",
+          "name": "Neha Gupta",
+          "role": "Co-founder",
+          "background": "Works directly with the developer relations team.",
+          "source": "about"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "devrel",
+          "title": "Developer Relation Engineer (intern option)",
+          "status": "listed",
+          "work_mode": "unknown",
+          "location": "Bangalore",
+          "conditions": "Team accepts full-time or intern applicants interested in open source and frontend engineering.",
+          "source": "about",
+          "track": "developer_relations",
+          "closes_on": null
+        },
+        {
+          "id": "digital-marketing",
+          "title": "Digital Marketing (intern option)",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "Bangalore / remote; region unspecified",
+          "conditions": "Employer lists both full-time and internship arrangements.",
+          "source": "about",
+          "track": "marketing",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "application_page",
+          "source": "about",
+          "destination": "https://keploy.io/about",
+          "purpose": "Select Developer Relation Engineer and its corresponding application link.",
+          "founder_id": null,
+          "opportunity_id": "devrel"
+        },
+        {
+          "kind": "application_page",
+          "source": "about",
+          "destination": "https://keploy.io/about",
+          "purpose": "Select Digital Marketing and its corresponding application link.",
+          "founder_id": null,
+          "opportunity_id": "digital-marketing"
+        }
+      ]
+    }
+  ],
+  "mail_domain_checks": [
+    {
+      "domain": "envisstack.com",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "smtp.google.com"
+      ]
+    },
+    {
+      "domain": "signoz.io",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ]
+    },
+    {
+      "domain": "brixi.ai",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "smtp.google.com"
+      ]
+    },
+    {
+      "domain": "mytribe.in",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ]
+    },
+    {
+      "domain": "cleartax.in",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ]
+    },
+    {
+      "domain": "loophealth.com",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "aspmx.l.google.com",
+        "aspmx2.googlemail.com",
+        "aspmx3.googlemail.com"
+      ]
+    },
+    {
+      "domain": "skcript.com",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "aspmx.l.google.com",
+        "alt1.aspmx.l.google.com",
+        "alt2.aspmx.l.google.com",
+        "alt3.aspmx.l.google.com",
+        "alt4.aspmx.l.google.com"
+      ]
+    },
+    {
+      "domain": "plumhq.com",
+      "checked_on": "2026-12-05",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": [
+        "smtp.google.com"
+      ]
+    }
+  ]
+}
