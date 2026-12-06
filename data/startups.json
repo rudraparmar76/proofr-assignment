@@ -2774,9 +2774,7 @@
       "domain": "envisstack.com",
       "checked_on": "2026-12-05",
       "method": "Resolve-DnsName -Type MX",
-      "exchanges": [
-        "smtp.google.com"
-      ]
+      "exchanges": ["smtp.google.com"]
     },
     {
       "domain": "signoz.io",
@@ -2794,9 +2792,7 @@
       "domain": "brixi.ai",
       "checked_on": "2026-12-05",
       "method": "Resolve-DnsName -Type MX",
-      "exchanges": [
-        "smtp.google.com"
-      ]
+      "exchanges": ["smtp.google.com"]
     },
     {
       "domain": "mytribe.in",
@@ -2850,9 +2846,7 @@
       "domain": "plumhq.com",
       "checked_on": "2026-12-05",
       "method": "Resolve-DnsName -Type MX",
-      "exchanges": [
-        "smtp.google.com"
-      ]
+      "exchanges": ["smtp.google.com"]
     }
   ]
 }

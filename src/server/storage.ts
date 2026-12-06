@@ -1,16 +1,22 @@
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 const projectRoot = process.cwd();
 const catalogId = 0x50524652;
 const runtimeId = 0x50525654;
 
-export function openCatalog(path = join(projectRoot, 'data', 'startups.sqlite')) {
+export function openCatalog(
+  path = join(projectRoot, "data", "startups.sqlite"),
+) {
   const db = new DatabaseSync(path, { readOnly: true });
   try {
-    if (db.prepare('PRAGMA application_id').get()?.application_id !== catalogId ||
-        db.prepare('PRAGMA user_version').get()?.user_version !== 1) {
-      throw new Error('Expected a Proofr research snapshot at schema version 1.');
+    if (
+      db.prepare("PRAGMA application_id").get()?.application_id !== catalogId ||
+      db.prepare("PRAGMA user_version").get()?.user_version !== 1
+    ) {
+      throw new Error(
+        "Expected a Proofr research snapshot at schema version 1.",
+      );
     }
     return db;
   } catch (error) {
@@ -19,14 +25,22 @@ export function openCatalog(path = join(projectRoot, 'data', 'startups.sqlite'))
   }
 }
 
-export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(projectRoot, '.runtime')) {
+export function openRuntime(
+  directory = process.env.PROOFR_RUNTIME_DIR || join(projectRoot, ".runtime"),
+) {
   mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(join(directory, 'outreach.sqlite'), { timeout: 5000 });
+  const db = new DatabaseSync(join(directory, "outreach.sqlite"), {
+    timeout: 5000,
+  });
   try {
-    db.exec('PRAGMA foreign_keys = ON; BEGIN IMMEDIATE');
-    const id = db.prepare('PRAGMA application_id').get()?.application_id;
-    const version = db.prepare('PRAGMA user_version').get()?.user_version;
-    if (id === 0 && version === 0 && !db.prepare('SELECT 1 FROM sqlite_schema LIMIT 1').get()) {
+    db.exec("PRAGMA foreign_keys = ON; BEGIN IMMEDIATE");
+    const id = db.prepare("PRAGMA application_id").get()?.application_id;
+    const version = db.prepare("PRAGMA user_version").get()?.user_version;
+    if (
+      id === 0 &&
+      version === 0 &&
+      !db.prepare("SELECT 1 FROM sqlite_schema LIMIT 1").get()
+    ) {
       db.exec(`
         CREATE TABLE profile (
           id TEXT PRIMARY KEY,
@@ -46,8 +60,13 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA application_id = ${runtimeId};
         PRAGMA user_version = 1;
       `);
-    } else if (id !== runtimeId || ![1,2,3,4,5,6,7].includes(Number(version))) {
-      throw new Error('Unrecognized private database or unsupported schema version.');
+    } else if (
+      id !== runtimeId ||
+      ![1, 2, 3, 4, 5, 6, 7, 8].includes(Number(version))
+    ) {
+      throw new Error(
+        "Unrecognized private database or unsupported schema version.",
+      );
     }
     if (Number(version) < 2) {
       db.exec(`
@@ -103,7 +122,7 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA user_version=4;
       `);
     }
-    if(Number(version)<5){
+    if (Number(version) < 5) {
       db.exec(`
         ALTER TABLE application ADD COLUMN draft_method TEXT NOT NULL DEFAULT 'template';
         CREATE TABLE composition (
@@ -114,16 +133,24 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA user_version=5;
       `);
     }
-    if(Number(version)<6){
-      db.exec("ALTER TABLE application ADD COLUMN search_preferences TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version=6;");
+    if (Number(version) < 6) {
+      db.exec(
+        "ALTER TABLE application ADD COLUMN search_preferences TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version=6;",
+      );
     }
-    if(Number(version)<7){
+    if (Number(version) < 7) {
       db.exec(`
         ALTER TABLE application ADD COLUMN follow_up TEXT;
         PRAGMA user_version=7;
       `);
     }
-    db.exec('COMMIT');
+    if (Number(version) < 8) {
+      db.exec(`
+        ALTER TABLE profile ADD COLUMN portfolio_url TEXT NOT NULL DEFAULT '';
+        PRAGMA user_version=8;
+      `);
+    }
+    db.exec("COMMIT");
     return db;
   } catch (error) {
     db.close();
@@ -141,21 +168,39 @@ interface SampleProfile {
 }
 
 export function seedSample(db: DatabaseSync, sample: SampleProfile) {
-  db.exec('BEGIN IMMEDIATE');
+  db.exec("BEGIN IMMEDIATE");
   try {
-    const inserted = db.prepare(`
+    const inserted = db
+      .prepare(
+        `
       INSERT INTO profile (id, name, is_sample, track, location, work_mode)
       VALUES (?, ?, 1, ?, ?, ?) ON CONFLICT (id) DO NOTHING
-    `).run(sample.id, sample.name, sample.track, sample.location, sample.workMode);
+    `,
+      )
+      .run(
+        sample.id,
+        sample.name,
+        sample.track,
+        sample.location,
+        sample.workMode,
+      );
     if (inserted.changes) {
-      const insert = db.prepare('INSERT INTO project (profile_id, id, name, contribution, original) VALUES (?, ?, ?, ?, ?)');
+      const insert = db.prepare(
+        "INSERT INTO project (profile_id, id, name, contribution, original) VALUES (?, ?, ?, ?, ?)",
+      );
       for (const project of sample.projects) {
-        insert.run(sample.id, project.id, project.name, project.contribution, project.contribution);
+        insert.run(
+          sample.id,
+          project.id,
+          project.name,
+          project.contribution,
+          project.contribution,
+        );
       }
     }
-    db.exec('COMMIT');
+    db.exec("COMMIT");
   } catch (error) {
-    db.exec('ROLLBACK');
+    db.exec("ROLLBACK");
     throw error;
   }
 }

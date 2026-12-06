@@ -1,10 +1,10 @@
-import { performance } from 'node:perf_hooks';
-import { BoardError, cardDetails, digest, ownWords } from './board.js';
+import { performance } from "node:perf_hooks";
+import { BoardError, cardDetails, digest, ownWords } from "./board.js";
 
-export const model = 'openai/gpt-oss-120b';
-const promptVersion = 'groq-outreach-v1';
+export const model = "openai/gpt-oss-120b";
+const promptVersion = "groq-outreach-v1";
 const inFlight = new Map();
-const validCitations = ['project', 'company', 'requirements', 'ask'];
+const validCitations = ["project", "company", "requirements", "ask"];
 
 const systemInstruction = `Act as an expert cold outreach strategist helping software engineering students secure internships and engineering roles.
 Generate a highly personalized, human-sounding cold email using ONLY the supplied JSON facts.
@@ -29,17 +29,19 @@ Return a JSON object with exact keys:
 export function draftPreview(card, profile) {
   return {
     recipient: card.match.founder,
-    recipientRole: card.match.founderRole || '',
+    recipientRole: card.match.founderRole || "",
     company: card.match.company,
     companyFact: card.match.companyFact || card.match.product,
-    founderBackground: card.match.background || '',
-    role: card.match.role?.title || '',
-    requirements: card.match.role?.conditions || '',
+    founderBackground: card.match.background || "",
+    role: card.match.role?.title || "",
+    requirements: card.match.role?.conditions || "",
     project: card.project.name,
     contribution: card.project.contribution,
-    ask: profile.goal === 'Discuss relevant work'
-      ? 'Open to contributing on related engineering work or exploring an internship.'
-      : profile.goal
+    portfolioUrl: profile.portfolio_url || "",
+    ask:
+      profile.goal === "Discuss relevant work"
+        ? "Open to contributing on related engineering work or exploring an internship."
+        : profile.goal,
   };
 }
 
@@ -48,115 +50,199 @@ function wordCount(text) {
 }
 
 function validate(plan, fields) {
-  const subject = typeof plan?.subject === 'string' ? plan.subject.trim() : '';
-  const body = typeof plan?.body === 'string' ? plan.body.trim() : '';
-  const followUp1 = typeof plan?.followUp1 === 'string' ? plan.followUp1.trim() : '';
-  const followUp2 = typeof plan?.followUp2 === 'string' ? plan.followUp2.trim() : '';
-  const rationale = typeof plan?.rationale === 'string' ? plan.rationale.trim() : '';
+  const subject = typeof plan?.subject === "string" ? plan.subject.trim() : "";
+  const body = typeof plan?.body === "string" ? plan.body.trim() : "";
+  const followUp1 =
+    typeof plan?.followUp1 === "string" ? plan.followUp1.trim() : "";
+  const followUp2 =
+    typeof plan?.followUp2 === "string" ? plan.followUp2.trim() : "";
+  const rationale =
+    typeof plan?.rationale === "string" ? plan.rationale.trim() : "";
   const subjectOptions = Array.isArray(plan?.subjectOptions)
-    ? plan.subjectOptions.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim())
+    ? plan.subjectOptions
+        .filter((s) => typeof s === "string" && s.trim())
+        .map((s) => s.trim())
     : [];
-  const requiredCitations = ['project', 'company', 'ask'];
-  if (fields?.requirements) requiredCitations.push('requirements');
+  const requiredCitations = ["project", "company", "ask"];
+  if (fields?.requirements) requiredCitations.push("requirements");
 
-  const sourceText = Object.values(fields || {}).join(' ');
-  const combinedText = [subject, body, followUp1, followUp2].join(' ');
-  const ungroundedMetric = combinedText.match(/\b\d+(?:\.\d+)?%|\$\d+(?:\.\d+)?[kmb]?\b/gi)
-    ?.some(token => !sourceText.includes(token));
-  const bannedPhrase = /i hope this email finds you well|caught my attention/i.test(body);
+  const sourceText = Object.values(fields || {}).join(" ");
+  const combinedText = [subject, body, followUp1, followUp2].join(" ");
+  const ungroundedMetric = combinedText
+    .match(/\b\d+(?:\.\d+)?%|\$\d+(?:\.\d+)?[kmb]?\b/gi)
+    ?.some((token) => !sourceText.includes(token));
+  const bannedPhrase =
+    /i hope this email finds you well|caught my attention/i.test(body);
   const words = wordCount(body);
 
-  if (!plan || !subject || subject.length > 200 || !subjectOptions.length || subjectOptions.length > 5 ||
-    !body || words < 35 || words > 180 || !followUp1 || !followUp2 || !rationale ||
-    ungroundedMetric || bannedPhrase || !Array.isArray(plan.citations) ||
-    plan.citations.some(id => !validCitations.includes(id)) ||
-    !requiredCitations.every(id => plan.citations.includes(id))) {
-    throw Error('Unsupported composition.');
+  if (
+    !plan ||
+    !subject ||
+    subject.length > 200 ||
+    !subjectOptions.length ||
+    subjectOptions.length > 5 ||
+    !body ||
+    words < 35 ||
+    words > 180 ||
+    !followUp1 ||
+    !followUp2 ||
+    !rationale ||
+    ungroundedMetric ||
+    bannedPhrase ||
+    !Array.isArray(plan.citations) ||
+    plan.citations.some((id) => !validCitations.includes(id)) ||
+    !requiredCitations.every((id) => plan.citations.includes(id))
+  ) {
+    throw Error("Unsupported composition.");
   }
 
-  return { subjectOptions, subject, body, followUp1, followUp2, rationale, citations: plan.citations };
+  return {
+    subjectOptions,
+    subject,
+    body,
+    followUp1,
+    followUp2,
+    rationale,
+    citations: plan.citations,
+  };
 }
 
 async function requestPlan(fields, key) {
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    signal: AbortSignal.timeout(25000),
-    headers: {
-      'Authorization': 'Bearer ' + key,
-      'Content-Type': 'application/json'
+  const response = await fetch(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      method: "POST",
+      signal: AbortSignal.timeout(25000),
+      headers: {
+        Authorization: "Bearer " + key,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.4,
+        max_tokens: 2500,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemInstruction },
+          { role: "user", content: JSON.stringify(fields) },
+        ],
+      }),
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.4,
-      max_tokens: 2500,
-      response_format: { type: 'json_object' },
-      messages: [
-        { role: 'system', content: systemInstruction },
-        { role: 'user', content: JSON.stringify(fields) }
-      ]
-    })
-  });
+  );
   if (!response.ok) throw Error(`Groq unavailable (${response.status}).`);
   const result = await response.json();
   const choice = result.choices?.[0];
-  if (choice?.finish_reason !== 'stop' || !choice.message?.content) throw Error('Incomplete response.');
+  if (choice?.finish_reason !== "stop" || !choice.message?.content)
+    throw Error("Incomplete response.");
   return {
     plan: JSON.parse(choice.message.content),
-    tokens: result.usage?.total_tokens ?? 0
+    tokens: result.usage?.total_tokens ?? 0,
   };
 }
 
 function render(plan, card, name) {
-  const cleanBody = plan.body.trim()
-    .replace(/^hi\s+[^\n,]+,\s*\n+/i, '')
-    .replace(new RegExp(`\\n+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), '')
+  const cleanBody = plan.body
+    .trim()
+    .replace(/^hi\s+[^\n,]+,\s*\n+/i, "")
+    .replace(
+      new RegExp(
+        `\\n+${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`,
+        "i",
+      ),
+      "",
+    )
     .trim();
   return {
-    subject: plan.subject.replace(/[\r\n]+/g, ' ').slice(0, 200),
-    body: ['Hi ' + card.match.founder.split(' ')[0] + ',', cleanBody, name].join('\n\n')
+    subject: plan.subject.replace(/[\r\n]+/g, " ").slice(0, 200),
+    body: [
+      "Hi " + card.match.founder.split(" ")[0] + ",",
+      cleanBody,
+      name,
+    ].join("\n\n"),
   };
 }
 
-export async function compose(db, catalog, input, profileId, provider = requestPlan, key = process.env.GROQ_API_KEY) {
+export async function compose(
+  db,
+  catalog,
+  input,
+  profileId,
+  provider = requestPlan,
+  key = process.env.GROQ_API_KEY,
+) {
   function reviewed() {
     const card = cardDetails(db, catalog, input.id, profileId);
-    if (input.consent !== true || card.revision !== input.revision || card.evidence !== input.evidence)
-      throw new BoardError('Review the current evidence and confirm the Groq preview.');
-    if (ownWords(card.match)) throw new BoardError('The employer requests candidate-written answers. Follow its application instructions.');
+    if (
+      input.consent !== true ||
+      card.revision !== input.revision ||
+      card.evidence !== input.evidence
+    )
+      throw new BoardError(
+        "Review the current evidence and confirm the Groq preview.",
+      );
+    if (ownWords(card.match))
+      throw new BoardError(
+        "The employer requests candidate-written answers. Follow its application instructions.",
+      );
     return card;
   }
   const card = reviewed();
-  const profile = db.prepare('SELECT name,goal FROM profile WHERE id=?').get(profileId);
+  const profile = db
+    .prepare("SELECT name,goal,portfolio_url FROM profile WHERE id=?")
+    .get(profileId);
   const fields = draftPreview(card, profile);
   if (JSON.stringify(fields).length > 4500)
-    throw new BoardError('The excerpts exceed the AI input limit. Use the local template or shorten your confirmed facts.');
+    throw new BoardError(
+      "The excerpts exceed the AI input limit. Use the local template or shorten your confirmed facts.",
+    );
   const cacheKey = digest(card.id, profileId, model, promptVersion, fields);
-  const saved = db.prepare('SELECT plan FROM composition WHERE application_id=? AND cache_key=?').get(card.id, cacheKey);
-  let plan, tokens = 0, elapsed = 0;
+  const saved = db
+    .prepare(
+      "SELECT plan FROM composition WHERE application_id=? AND cache_key=?",
+    )
+    .get(card.id, cacheKey);
+  let plan,
+    tokens = 0,
+    elapsed = 0;
   if (saved) plan = validate(JSON.parse(saved.plan), fields);
   else {
-    if (!key?.trim()) throw new BoardError('Groq is not configured. Set GROQ_API_KEY in .env.local or use Create draft for the local template.');
+    if (!key?.trim())
+      throw new BoardError(
+        "Groq is not configured. Set GROQ_API_KEY in .env.local or use Create draft for the local template.",
+      );
     const start = performance.now();
     try {
-      if (!inFlight.has(cacheKey)) inFlight.set(cacheKey, Promise.resolve().then(() => provider(fields, key)).finally(() => inFlight.delete(cacheKey)));
+      if (!inFlight.has(cacheKey))
+        inFlight.set(
+          cacheKey,
+          Promise.resolve()
+            .then(() => provider(fields, key))
+            .finally(() => inFlight.delete(cacheKey)),
+        );
       const result = await inFlight.get(cacheKey);
       plan = validate(result.plan, fields);
       tokens = Number.isSafeInteger(result.tokens) ? result.tokens : 0;
       elapsed = Math.round(performance.now() - start);
     } catch (err) {
-      console.error('Groq compose failed:', err?.message || err);
-      throw new BoardError('Groq could not return a verified draft. Your edits are preserved. Use the local template or try again later.');
+      console.error("Groq compose failed:", err?.message || err);
+      throw new BoardError(
+        "Groq could not return a verified draft. Your edits are preserved. Use the local template or try again later.",
+      );
     }
   }
-  db.exec('BEGIN IMMEDIATE');
+  db.exec("BEGIN IMMEDIATE");
   try {
     reviewed();
     const draft = render(plan, card, profile.name);
-    db.prepare('INSERT OR IGNORE INTO composition(application_id,cache_key,plan,tokens,latency_ms) VALUES (?,?,?,?,?)')
-      .run(card.id, cacheKey, JSON.stringify(plan), tokens, elapsed);
-    db.prepare("UPDATE application SET subject=?,body=?,draft_evidence=?,draft_method='groq',revision=revision+1 WHERE id=?")
-      .run(draft.subject, draft.body, card.evidence, card.id);
-    db.exec('COMMIT');
-  } catch (error) { db.exec('ROLLBACK'); throw error; }
+    db.prepare(
+      "INSERT OR IGNORE INTO composition(application_id,cache_key,plan,tokens,latency_ms) VALUES (?,?,?,?,?)",
+    ).run(card.id, cacheKey, JSON.stringify(plan), tokens, elapsed);
+    db.prepare(
+      "UPDATE application SET subject=?,body=?,draft_evidence=?,draft_method='groq',revision=revision+1 WHERE id=?",
+    ).run(draft.subject, draft.body, card.evidence, card.id);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
-
