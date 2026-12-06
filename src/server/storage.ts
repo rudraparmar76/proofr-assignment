@@ -46,7 +46,7 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
         PRAGMA application_id = ${runtimeId};
         PRAGMA user_version = 1;
       `);
-    } else if (id !== runtimeId || ![1,2,3,4,5,6].includes(Number(version))) {
+    } else if (id !== runtimeId || ![1,2,3,4,5,6,7].includes(Number(version))) {
       throw new Error('Unrecognized private database or unsupported schema version.');
     }
     if (Number(version) < 2) {
@@ -116,6 +116,12 @@ export function openRuntime(directory = process.env.PROOFR_RUNTIME_DIR || join(p
     }
     if(Number(version)<6){
       db.exec("ALTER TABLE application ADD COLUMN search_preferences TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version=6;");
+    }
+    if(Number(version)<7){
+      db.exec(`
+        ALTER TABLE application ADD COLUMN follow_up TEXT;
+        PRAGMA user_version=7;
+      `);
     }
     db.exec('COMMIT');
     return db;

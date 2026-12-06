@@ -23,6 +23,43 @@ function Drawer({title,close,children,compare=false}) {
   </dialog>;
 }
 
+function localDay() {
+  const now=new Date();
+  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+}
+
+function nextStep(card,today) {
+  if(card.stage==='closed') return 'View history';
+  if(card.follow_up) {
+    if(card.follow_up<today) return 'Follow-up overdue';
+    if(card.follow_up===today) return 'Follow up today';
+    return 'Follow up '+new Date(card.follow_up+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  }
+  if(card.stage==='conversation') return 'Review conversation';
+  if(card.stage==='applied') return 'Set a follow-up';
+  if(card.match.role) return 'Review application route';
+  if(card.stale) return 'Update draft';
+  return card.body?'Review draft':'Draft introduction';
+}
+
+function FollowUp({card,run,busy}) {
+  const [day,setDay]=useState(card.follow_up||'');
+  return <section className="follow-up"><h3>Follow-up reminder</h3>
+    <p>Reminders appear on your board. Closing a card clears its reminder.</p>
+    <label>Follow-up date<input type="date" value={day} onChange={e=>setDay(e.target.value)}/></label>
+    <div className="actions"><button disabled={busy||!day||day===card.follow_up} onClick={()=>run('remind',{date:day})}>Set reminder</button>
+      {card.follow_up && <button disabled={busy} onClick={()=>run('remind',{date:null})}>Clear reminder</button>}</div>
+    {card.follow_up && <p role="status">Reminder set for {card.follow_up}</p>}
+  </section>;
+}
+
+const emptyHints={
+  preparing:'Move a card here when you start preparing your application.',
+  applied:'Move a card here after applying or reaching out.',
+  conversation:'Track replies and interviews here.',
+  closed:'Move finished applications here.'
+};
+
 function Details({card,projects,mail,ai,act,busy}) {
   const [subject,setSubject] = useState(card.subject || '');
   const [body,setBody] = useState(card.body || '');
@@ -36,6 +73,7 @@ function Details({card,projects,mail,ai,act,busy}) {
   return <div className="detail">
     <div className="identity"><CompanyMark match={m}/><div><span className="type">{kind(m)}</span><h2>{m.company}</h2></div></div>
     <label>Application stage<select disabled={busy} value={card.stage} onChange={e=>run('move',{stage:e.target.value})}>{Object.entries(lanes).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+    {card.stage!=='closed' && <FollowUp key={card.follow_up} card={card} run={run} busy={busy}/>}
     <Evidence match={m} option={m} project={card.project}>
     <label>Résumé project<select disabled={busy || dirty} value={card.project_id} onChange={e=>run('project',{projectId:e.target.value})}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     </Evidence>
@@ -86,17 +124,19 @@ export default function Board({accountId}) {
   const [panel,setPanel] = useState(''), [filter,setFilter] = useState('All'), [over,setOver] = useState('');
   const lock = useRef(false);
   const [searchViews,setSearchViews]=useState({});
-  const viewKey=data?.profile.id+'/'+data?.profile.version;
-  const profileKey='introfolio-profile-'+accountId;
-  const load = useCallback(async(id=localStorage.getItem(profileKey)||'sample-riya')=>{
-    let res = await fetch('/api/board?profile='+encodeURIComponent(id),{cache:'no-store'});
+  const viewKey=data?.profile?.version;
+  const [today,setToday]=useState(localDay);
+  useEffect(()=>{
+    const timer=setInterval(()=>setToday(localDay()),60000);
+    return ()=>clearInterval(timer);
+  },[]);
+  const load = useCallback(async()=>{
+    const res=await fetch('/api/board',{cache:'no-store'});
     if(res.status===401){window.location.replace('/login');return;}
-    if(!res.ok && id==='personal') res=await fetch('/api/board',{cache:'no-store'});
-    const result = await res.json();
-    if (!res.ok) throw Error(result.error);
+    const result=await res.json();
+    if(!res.ok) throw Error(result.error);
     setData(result);
-    localStorage.setItem(profileKey,result.profile.id);
-  },[profileKey]);
+  },[]);
   useEffect(()=>{
     load().catch(e=>setError(e.message));
     function checkAccount(event) {
@@ -112,17 +152,16 @@ export default function Board({accountId}) {
       window.removeEventListener('pageshow',onRestore);
     };
   },[load]);
-  async function act(input,profileId=data.profile.id) {
+  async function act(input) {
     if (lock.current) return;
     lock.current=true;setBusy(true);setError('');
     try {
-      const res = await fetch('/api/board?profile='+encodeURIComponent(profileId),{method:'POST',headers:{'Content-Type':'application/json','X-Workspace':accountId},body:JSON.stringify(input)});
+      const res = await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Workspace':accountId},body:JSON.stringify(input)});
       if(res.status===401){window.location.replace('/login');return;}
       const result = await res.json();
       if (!res.ok) {await load();throw Error(result.error);}
       setData(result);
-      localStorage.setItem(profileKey,result.profile.id);
-      if(input.action==='confirm')setPanel('new');
+      if(input.action==='confirm'){setSearchViews({});setFilter('All');setPanel('new');}
       if(input.action==='delete'){setPanel('');setFilter('All');setSearchViews({});}
       if (input.action==='add') {setFilter('All');setPanel(result.selected);}
       return result;
@@ -141,15 +180,29 @@ export default function Board({accountId}) {
       window.location.replace('/');
     } catch {setError('Could not log out. Please try again.');setBusy(false);}
   }
-  return <><nav className="board-nav"><Wordmark/><span className="nav-divider"/><span>Student workspace</span><span className="account">{data && <><select aria-label="Active workspace" value={data.profile.id} disabled={busy} onChange={e=>{
-      if(e.target.value==='create'){setPanel('create');return;}
-      setPanel('');setFilter('All');load(e.target.value).catch(e=>setError(e.message));
-    }}><option value="sample-riya">Sample profile</option>{data.hasPersonal?<option value="personal">My profile</option>:<option value="create">Add my résumé</option>}</select><button onClick={()=>setPanel('profile')}>Edit profile</button></>}<button className="sign-out" onClick={signOut} disabled={busy}>Log out</button></span></nav>
-    <main className="board-main"><header className="hero"><div><p className="eyebrow">{data?.profile.is_sample?'Riya’s sample workspace':'Your workspace'}</p><h1>Application board</h1><p>Save a founder and project together, then follow the conversation.</p></div>
-      <button className="primary add" disabled={!data || busy} onClick={()=>setPanel('new')}>Find opportunities</button></header>
+  const due=cards.filter(card=>card.follow_up && card.follow_up<=today).sort((a,b)=>a.follow_up.localeCompare(b.follow_up));
+  const profile=data?.profile;
+  return <><nav className="board-nav"><Wordmark/><a className="quiet-link" href="/how-it-works">How it works</a>
+    <span className="account">{profile && <button onClick={()=>setPanel('profile')}>Edit profile</button>}
+      <button className="sign-out" onClick={signOut} disabled={busy}>Log out</button></span></nav>
+    {!panel && alert}
+    {!data && !error && <p role="status">Loading board…</p>}
+    {data && !profile && <main className="first-board">
+      <header><p className="folio-label">Set up your application board</p>
+        <h1>Start with <em>your work.</em></h1>
+        <p>Add a project you’ve worked on. We’ll use your contribution to find a founder and explain the connection.</p>
+        <a href="/how-it-works">See how matching works ↗</a>
+      </header>
+      <div className="intake-card"><ProfileEditor accountId={accountId} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile})}/></div>
+    </main>}
+    {profile && <main className="board-main"><header className="hero"><div><p className="eyebrow">Welcome, {profile.name}</p><h1>Application board</h1>
+      <p>{data.cards.length ? (data.cards.filter(c=>c.stage!=='closed').length+' active · '+data.cards.filter(c=>c.stage==='conversation').length+' in conversation · '+data.cards.filter(c=>c.stage==='closed').length+' closed') : 'Find your first founder match and save it with a project.'}</p></div>
+      <button className="primary add" disabled={busy} onClick={()=>setPanel('new')}>Find opportunities</button></header>
+      {due.length>0 && <section className="due-list" aria-label="Follow-ups due"><strong>Follow-ups due</strong>
+        {due.map(card=><button key={card.id} onClick={()=>setPanel(card.id)}>{card.match.company} · {nextStep(card,today)}</button>)}</section>}
       <div className="toolbar"><div className="filters" aria-label="Filter applications">{['All','Listed internship','Exploratory'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f==='All'?'All opportunities':f}</button>)}</div>
         <span className="count">{cards.length} {cards.length===1?'card':'cards'}</span></div>
-      {!panel && alert}{!data && !error && <p role="status">Loading board…</p>}
+
       <div className="board">{Object.entries(lanes).map(([stage,name])=>{
         const items=cards.filter(c=>c.stage===stage);
         return <section className={'lane '+stage+(over===stage?' over':'')} key={stage} aria-label={name}
@@ -159,15 +212,16 @@ export default function Board({accountId}) {
           }}><header><span className="dot"/><h2>{name}</h2><span className="badge">{items.length}</span></header>
           {items.map(c=><button className="card" key={c.id} draggable={!busy} onDragStart={e=>e.dataTransfer.setData('text/plain',c.id)} onDragEnd={()=>setOver('')} onClick={()=>setPanel(c.id)}>
             <CompanyMark match={c.match}/><span className="type">{kind(c.match)}</span><strong>{c.match.company}</strong><span>{c.match.role?.title || c.match.founder}</span>
-            <span className="project">{c.project.name}</span></button>)}
-          {!items.length && <div className="empty">{stage==='shortlist' && filter==='All' ? <button disabled={!data} onClick={()=>setPanel('new')}>Find opportunities</button> : 'No cards'}</div>}
+            <span className="project">{c.project.name}</span><span className="next-step">{nextStep(c,today)} →</span></button>)}
+          {!items.length && <div className="empty">{stage==='shortlist' && filter==='All' ? <button disabled={!data} onClick={()=>setPanel('new')}>Find opportunities</button> : filter==='All'?emptyHints[stage]:'No matching cards'}</div>}
         </section>;
       })}</div>
-    </main>{(panel==='profile'||panel==='create') && <Drawer title={panel==='create'?'Add your résumé':'Edit profile'} close={()=>setPanel('')}>{alert}
-      <ProfileEditor accountId={accountId} initial={panel==='create'?null:data.profile} projects={panel==='create'?[]:data.projects}
-        sample={panel==='profile' && !!data.profile.is_sample} busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile},panel==='create'?'personal':data.profile.id)}
+    </main>}
+    {panel==='profile' && profile && <Drawer title="Edit profile" close={()=>setPanel('')}>{alert}
+      <ProfileEditor accountId={accountId} initial={profile} projects={data.projects}
+        busy={busy} onSave={profile=>act({action:'confirm',confirmed:true,profile})}
         onDelete={()=>act({action:'delete',confirmed:true})}/></Drawer>}
-    {panel==='new' && <Drawer title="Find opportunities" compare close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} openCard={setPanel}
+    {panel==='new' && profile && <Drawer title="Find opportunities" compare close={()=>setPanel('')}>{alert}<Matches data={data} act={act} busy={busy} openCard={setPanel}
       view={searchViews[viewKey]||{}} setView={view=>setSearchViews(old=>({...old,[viewKey]:view}))}/></Drawer>}
     {active && <Drawer title="Application details" close={()=>setPanel('')}>{alert}<Details key={active.id} card={active} projects={data.projects} mail={data.mail} ai={data.ai} act={act} busy={busy}/></Drawer>}
   </>;

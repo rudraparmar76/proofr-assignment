@@ -36,6 +36,10 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## 4. Build and test the experience
 
+- [x] Move Riya’s fictional résumé and founder example to **How it works**. Check the live homepage, signup, login and example page and verify the public link in Chromium on 6 December 2026.
+- [x] Verify that a new account starts with personal intake, even for a legacy sample query. Review and edit a pasted résumé, confirm it, see automatic matches, reopen the board after login, delete the personal profile and its capture, then repeat intake with a PDF. Check mobile width and account isolation.
+- [x] Verify an overdue follow-up survives refresh and appears on the board. Migrate a temporary version 6 board with a saved draft, reject an invalid date and clear a reminder on closing a card.
+
 - [x] Review Introfolio’s landing page at 1360 and 390 pixels, including the sample project, sourced founder match and exploratory status. Follow signup to the application board and verify returning login, invalid passwords and logout across two tabs.
 - [x] Verify signed-out access is blocked, logout revokes the session, a second account has an empty board, and a stale tab cannot write to another account. Test duplicate registration and reversible access to the original board with temporary accounts. Production build and isolated Chromium walkthrough passed on 6 December 2026.
 

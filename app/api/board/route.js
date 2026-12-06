@@ -1,11 +1,10 @@
-import sample from '../../../examples/riya.json';
-import { openCatalog, openRuntime, seedSample } from '../../../src/server/storage.ts';
+import { openCatalog, openRuntime } from '../../../src/server/storage.ts';
 import { BoardError, readBoard, updateBoard } from '../../../src/server/board.js';
 import { dispatch, mailConfig, sendTest } from '../../../src/server/mail.js';
 import { join } from 'node:path';
 import { currentAccount } from '../../current-account.js';
 import { allowedRequest } from '../../../src/server/local-request.js';
-import {confirmProfile,deletePersonal,personalId,sampleId} from '../../../src/server/profile.js';
+import {confirmProfile,deletePersonal,personalId} from '../../../src/server/profile.js';
 import {extractFacts,readPdf} from '../../../src/server/intake.js';
 import {compose,draftPreview,ownWords,model} from '../../../src/server/gemini.js';
 
@@ -25,20 +24,21 @@ async function handle(request) {
       return reply({error:'Your account changed. Reopen the board.'},401);
     catalog = openCatalog();
     db = openRuntime(account.directory);
-    seedSample(db,sample);
     const config = mailConfig();
-    let profileId=new URL(request.url).searchParams.get('profile')===personalId ? personalId : sampleId;
+    const profileId=personalId;
     let selected;
     if (request.method === 'POST') {
       const input = await request.json();
       if (!input || typeof input !== 'object') throw new BoardError('Invalid action.');
       if(input.action==='extract') return reply({facts:input.pdf ? await readPdf(input.pdf) : extractFacts(input.text)});
       if(input.action==='confirm') confirmProfile(db,profileId,input);
-      else if(input.action==='delete' && profileId===personalId && input.confirmed===true) {deletePersonal(db,account.directory);profileId=sampleId;}
+      else if(input.action==='delete' && profileId===personalId && input.confirmed===true) {deletePersonal(db,account.directory);}
       else if(input.action==='compose') await compose(db,catalog,input,profileId);
       else if (input.action === 'send') await sendTest(db,catalog,input,config,(options,message)=>dispatch(options,message,join(account.directory,'mail')),profileId);
       else selected = updateBoard(db,catalog,input,profileId);
     }
+    if(!db.prepare('SELECT 1 FROM profile WHERE id=?').get(personalId))
+      return reply({profile:null,hasPersonal:false,cards:[],projects:[]});
     const board=readBoard(db,catalog,profileId);
     for(const card of board.cards){
       card.aiPreview=draftPreview(card,board.profile);

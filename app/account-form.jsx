@@ -20,7 +20,7 @@ export default function AccountForm({signup=false}) {
   return <div className="account-page"><nav className="public-nav"><Wordmark/><a className="quiet-link" href="/">Back to home</a></nav>
     <main className="account-main"><section className="auth-card"><p className="folio-label">Student workspace</p>
       <h1>{signup?'Create your board.':'Welcome back.'}</h1>
-      <p>{signup?'Start with Riya’s sample, or add your résumé to find your own founder matches.':'Log in to pick up your shortlist, drafts and founder conversations.'}</p>
+      <p>{signup?'Add your résumé and find founders whose work connects to your projects.':'Log in to pick up your shortlist, drafts and founder conversations.'}</p>
       <form onSubmit={submit}><label>Email<input autoComplete="username" name="email" type="email" maxLength={254} required/></label>
         <label>Password<input autoComplete={signup?'new-password':'current-password'} name="password" type="password" minLength={signup?12:1} maxLength={256} required aria-describedby={signup?'password-help':undefined}/></label>
         {signup && <small id="password-help">Use at least 12 characters.</small>}

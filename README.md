@@ -1,6 +1,6 @@
 # Introfolio
 
-A local internship application board for choosing a founder, selecting a résumé project and tracking outreach. Use Riya’s fictional sample or confirm your own résumé. Each workspace has its own projects, drafts and board history.
+A local internship application board for choosing a founder, selecting a résumé project and tracking outreach. Each account uses its owner’s confirmed résumé, projects, drafts and board history. [How it works](http://127.0.0.1:3000/how-it-works) walks through a fictional example with Riya.
 
 ## Run the board
 
@@ -16,19 +16,19 @@ Setup reports 18 companies, 31 founder or founding-team records and three sample
 
 Open [Introfolio](http://127.0.0.1:3000). Choose **Get started** to create a local account with an email and a password of at least 12 characters. Returning users can choose **Log in**. Email serves as a local username. The app has no email verification or password reset service. Sessions expire after seven days, and **Log out** revokes the current session.
 
-Each account opens its own application board with Riya’s sample. Choose **Find opportunities** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
+After confirming your résumé, compare up to three founder matches. Returning users go straight to their own board. Choose **Find opportunities** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
 
-To use your own work, choose **Add my résumé** in the workspace selector. Upload a text-based PDF (up to 5 MB and 30 pages), paste text, or fill in the fields. Review each suggested fact and your individual contributions. Set your track, work mode, required location and outreach goal, then choose **Confirm facts and find matches**. Scanned or unreadable files fall back to paste or manual entry. **Edit profile** lets you change or delete your personal workspace.
+On your first visit, upload a text-based PDF (up to 5 MB and 30 pages), paste text, or fill in the fields. Review each suggested fact and your individual contributions. Set your track, work mode, required location and outreach goal, then choose **Review profile**. Check your contributions and preferences, then choose **Confirm facts and find matches**. Scanned or unreadable files fall back to paste or manual entry. **Edit profile** lets you change or delete your personal workspace.
 
 **Explore founders** and **Listed internships** each show up to three companies. The local matcher gives three points for project/problem overlap, two for a demonstrated skill or one for an interest. It takes the strongest signal and adds one point for related work in the founder’s documented background. Each result shows its supporting facts. Work mode, track, location, freshness and documented pay are independent listing filters. Employer conditions remain visible for review. The matching vocabulary covers selected concepts in this research catalog. Unrecognized terms can yield an empty result.
 
-Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. The server accepts local requests only.
+Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. Open a card to set or clear a follow-up date. Due and overdue reminders appear on the board in the current filter, using this computer’s calendar. Closing the card clears its reminder. Reminders are in-app only. The server accepts local requests only.
 
 In **Find opportunities**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 10 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
 
 ## Existing local boards
 
-New accounts use separate databases in `.runtime/accounts/<id>/`. The local account registry stores salted scrypt password hashes and session digests in `.runtime/accounts.sqlite`. The original board in `.runtime/outreach.sqlite` stays separate. To give one registered account access to that board, the machine owner can stop the server and run `node scripts/legacy-board.js attach ACCOUNT_EMAIL` with the intended account’s email. Restart the server and log in. This switches which board the account opens. Both databases stay in place. Use `detach` in the same command to switch back.
+New accounts use separate databases in `.runtime/accounts/<id>/`. The local account registry stores salted scrypt password hashes and session digests in `.runtime/accounts.sqlite`. The original board in `.runtime/outreach.sqlite` stays separate. To give one registered account access to that board, the machine owner can stop the server and run `node scripts/legacy-board.js attach ACCOUNT_EMAIL` with the intended account’s email. Restart the server and log in. This switches which board the account opens. Both databases stay in place. Only the original personal profile is shown. Earlier sample cards stay stored separately. Use `detach` in the same command to switch back.
 
 ## Test email
 

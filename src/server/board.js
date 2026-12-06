@@ -109,9 +109,15 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
       if (input.action === 'move') {
         requireThat(stages.includes(input.stage), 'Unknown board stage.');
         if (card.stage !== input.stage) {
-          db.prepare('UPDATE application SET stage=?,revision=revision+1 WHERE id=?').run(input.stage, id);
+            db.prepare("UPDATE application SET stage=?,follow_up=CASE WHEN ?='closed' THEN NULL ELSE follow_up END,revision=revision+1 WHERE id=?").run(input.stage,input.stage,id);
           db.prepare('INSERT INTO movement(application_id,stage) VALUES (?,?)').run(id, input.stage);
         }
+      } else if (input.action === 'remind') {
+          const date=input.date;
+          requireThat(card.stage!=='closed','Reopen this card before scheduling a follow-up.');
+          requireThat(date===null || (typeof date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+            Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10)===date),'Choose a valid follow-up date.');
+          db.prepare('UPDATE application SET follow_up=?,revision=revision+1 WHERE id=?').run(date,id);
       } else if (input.action === 'project') {
         requireThat(db.prepare('SELECT 1 FROM project WHERE profile_id=? AND id=?').get(profileId,input.projectId), 'Unknown project.');
         db.prepare('UPDATE application SET project_id=?,revision=revision+1 WHERE id=?').run(input.projectId, id);
