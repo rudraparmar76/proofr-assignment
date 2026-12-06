@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import {anyFilters,filtersFor,inSearch,locationFits,payStatus,shortlistResults} from '../src/discovery.js';
-import {Evidence,ListingStatus,RoleFacts,readable} from './opportunity-evidence.jsx';
+import {Evidence,ListingStatus,RoleFacts,TrustCard,readable} from './opportunity-evidence.jsx';
 export function RouteLink({route}) {
   if(!route)return <span className="meta">No application route established.</span>;
   const email=route.kind.endsWith('_email');
@@ -25,7 +25,7 @@ function CatalogCard({match,projects,profile}){
   return <article className="catalog-card"><header><span className="company-label">{match.company}</span><ListingStatus role={role}/></header>
     <h3>{role.title}</h3><RoleFacts role={role}/><p>{role.conditions}</p>
     <div className="profile-comparison"><strong>Your preferences</strong><p>{profileComparison(role,profile)}</p></div>
-    <div className="catalog-source"><a href={role.url} target="_blank" rel="noreferrer">Read employer listing ↗</a><small>Checked {role.reviewed_on}</small></div>
+    <TrustCard match={match}/>
     <details><summary>Founder and project fit · {match.score}/4</summary>
       <Evidence match={match} option={match} project={project}/></details>
   </article>;
@@ -54,7 +54,7 @@ export default function Matches({data,act,busy,openCard,view,setView}){
   const current=data.reviews.filter(r=>mode==='listed'?r.role_id:!r.role_id);
   const last=current.find(r=>!r.application_id || data.cards.some(c=>c.id===r.application_id && c.revision===1 && !c.body && !c.deliveries.length));
   const visible=matches.filter(m=>!current.some(r=>r.company_id===m.companyId && r.founder_id===m.founderId && r.role_id===m.roleId));
-  return <div className="detail discovery"><p>Explore founders and internships using {p.name}’s confirmed résumé projects.</p>
+  return <div className="detail discovery"><p>Explore founders and internships using {p.name}’s confirmed résumé projects. <a href="/how-it-works#sources" target="_blank" rel="noreferrer">Where the data comes from ↗</a></p>
     <div className="discovery-tabs">{[['explore','Explore founders'],['listed','Listed internships'],['catalog','View all '+data.catalogRoles.length+' listings']].map(([key,label])=><button key={key} aria-pressed={mode===key} onClick={()=>setMode(key)}>{label}</button>)}</div>
     <div role="search" aria-label="Opportunity search" className="discovery-search">
       <label className="query">Search opportunities<input type="search" maxLength={200} value={filters.query} onChange={e=>setView({...view,query:e.target.value})} placeholder="Search company, founder, role or keyword"/></label>
@@ -97,9 +97,8 @@ export default function Matches({data,act,busy,openCard,view,setView}){
         <Evidence match={m} option={option} project={data.projects.find(r=>r.id===projectId)}>
           <label>Résumé project<select value={projectId} onChange={e=>setChoices({...choices,[key]:e.target.value})}>{data.projects.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         </Evidence>
-        <div className="application-route"><h4>{m.role?'Role and application route':'Hiring evidence'}</h4>
-          {m.role?<><RoleFacts role={m.role}/>{option.companyFact!==m.role.conditions && <p>{m.role.conditions}</p>}</>:<p>{m.hiringNote}</p>}
-          <RouteLink route={m.route}/><small>Checked {m.role?.reviewed_on||m.evidenceDate}</small></div>
+        {m.role && <div className="application-route"><h4>Role requirements</h4><RoleFacts role={m.role}/>{option.companyFact!==m.role.conditions && <p>{m.role.conditions}</p>}</div>}
+        <TrustCard match={m}/>
         <div className="actions"><button className="primary" disabled={busy} onClick={()=>existing && existing.project_id===projectId?openCard(existing.id):decide(existing?'add':'save')}>
           {existing?(existing.project_id===projectId?'Open card':'Save project choice'):'Save'}</button>
           {!existing && <button disabled={busy} onClick={()=>decide('skip')}>Skip</button>}</div></section>;

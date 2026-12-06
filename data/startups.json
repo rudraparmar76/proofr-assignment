@@ -11,7 +11,7 @@
       "india_operations": "Bangalore development center",
       "india_source": "marketing",
       "curation_reason": "Compare time-series anomaly and battery-monitoring projects.",
-      "research_note": "A listed remote marketing internship does not establish an engineering internship.",
+      "research_note": "YC lists a remote battery modelling internship. Eligible countries are unspecified.",
       "sources": [
         {
           "key": "profile",
@@ -24,6 +24,12 @@
           "url": "https://www.coulomb.ai/JoinUs",
           "locator": "Engineering roles in Bengaluru and an internship category; captured listing does not identify an internship title.",
           "reviewed_on": "2026-12-05"
+        },
+        {
+          "key": "battery-role",
+          "url": "https://www.ycombinator.com/companies/coulomb-ai/jobs/Y65PGEG-battery-modelling-intern",
+          "locator": "Role header, responsibilities, degree and modelling requirements, Apply to role.",
+          "reviewed_on": "2026-12-06"
         },
         {
           "key": "marketing",
@@ -49,6 +55,17 @@
         }
       ],
       "opportunities": [
+        {
+          "id": "battery-modelling",
+          "title": "Battery Modelling Intern",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "Remote, region unspecified",
+          "conditions": "Paid ₹10,000–20,000, period unspecified. Relevant current or recent degree, Python and battery modelling experience, plus familiarity with COMSOL. Eligible countries unconfirmed.",
+          "source": "battery-role",
+          "track": "engineering",
+          "closes_on": null
+        },
         {
           "id": "marketing-intern",
           "title": "Marketing Intern",
@@ -77,6 +94,14 @@
           "purpose": "Use the marketing role’s apply link.",
           "founder_id": null,
           "opportunity_id": "marketing-intern"
+        },
+        {
+          "kind": "application_page",
+          "source": "battery-role",
+          "destination": "https://www.ycombinator.com/companies/coulomb-ai/jobs/Y65PGEG-battery-modelling-intern",
+          "purpose": "Use the Apply to role button on the employer’s YC listing.",
+          "founder_id": null,
+          "opportunity_id": "battery-modelling"
         }
       ]
     },

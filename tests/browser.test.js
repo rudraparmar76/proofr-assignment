@@ -79,9 +79,17 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.getByRole('dialog',{name:'Find opportunities'}).getByRole('button',{name:'Close panel'}).click();
     await page.getByRole('region',{name:'Shortlisted',exact:true}).getByRole('button',{name:'Find opportunities'}).click();
     await page.getByRole('heading',{name:'Find opportunities',exact:true}).waitFor();
-    await page.getByRole('button',{name:'View all 10 listings'}).click();
-    assert.equal(await page.locator('.catalog-card').count(),10);
-    await page.getByLabel('Search opportunities',{exact:true}).fill('Coulomb');
+    await page.getByRole('button',{name:'View all 19 listings'}).click();
+    assert.equal(await page.locator('.catalog-card').count(),19);
+    await page.getByLabel('Search opportunities',{exact:true}).fill('Cityfurnish analytics');
+    const trust=page.locator('.catalog-card').getByRole('group',{name:'Sources and checks'});
+    await trust.getByText(/Use the Fabric link/).waitFor();
+    await trust.getByText('India operations',{exact:true}).waitFor();
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await trust.evaluate(el=>el.scrollWidth<=el.clientWidth),'Trust evidence fits the mobile card');
+    if(process.env.INTROFOLIO_SCREENSHOTS) await page.locator('.catalog-card').screenshot({path:join(process.env.INTROFOLIO_SCREENSHOTS,'introfolio-source-card.png')});
+    await page.setViewportSize({width:1360,height:880});
+    await page.getByLabel('Search opportunities',{exact:true}).fill('Coulomb marketing');
     const marketing=page.locator('.catalog-card');
     await marketing.getByRole('heading',{name:'Marketing Intern',exact:true}).waitFor();
     assert.equal(await marketing.count(),1);
@@ -200,6 +208,7 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.getByRole('button',{name:'Open card'}).click();
     await page.getByRole('button',{name:'Create draft'}).click();
     const message=page.getByRole('textbox',{name:'Message',exact:true});
+    await page.waitForFunction(()=>document.querySelector('textarea[aria-label="Message"]')?.value.length>0);
     assert.match(await message.inputValue(),/I tested battery temperature alerts/);
     await page.reload();
     await page.getByRole('region',{name:'Shortlisted',exact:true}).getByRole('button',{name:/Coulomb AI/}).waitFor();

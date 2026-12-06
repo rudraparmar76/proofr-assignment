@@ -38,7 +38,7 @@ test('search ranks across the full pool and filtered saves preserve profile defa
     assert.equal(readBoard(db,catalog).profile.location,'Canada');
   }
 });
-test('confirmed sample ranks the battery CTO independently of a current engineering opening',t=>{
+test('confirmed sample ranks the battery CTO independently of remote country eligibility',t=>{
   const {db,catalog}=workspace(t);
   const {profile,results}=readBoard(db,catalog);
   assert.deepEqual([results.explore[0].founder,results.explore[0].score],['Santanu Mondal',4]);
@@ -52,6 +52,26 @@ test('confirmed sample ranks the battery CTO independently of a current engineer
   }
   assert.ok(!results.listed.some(m=>['coulomb','mytribe'].includes(m.companyId)));
   assert.ok(results.explore.length<=3 && new Set(results.explore.map(m=>m.companyId)).size===results.explore.length);
+});
+test('catalog distinguishes employer routes, directory-only evidence and mail domain checks',t=>{
+  const {db,catalog}=workspace(t);
+  const {pool}=readBoard(db,catalog);
+  const city=pool.catalog.find(m=>m.companyId==='cityfurnish' && m.roleId==='analytics');
+  assert.match(city.route.purpose,/Fabric/);
+  assert.equal(city.trust.routeSource.url,city.role.url);
+  const hiring=pool.catalog.find(m=>m.companyId==='envisstack');
+  assert.equal(hiring.route.kind,'hiring_email');
+  assert.ok(hiring.trust.mxDate);
+  const battery=pool.catalog.find(m=>m.companyId==='coulomb' && m.roleId==='battery-modelling');
+  assert.equal(roleFits({...battery.role,display_status:'Open internship listed'},
+    {...readBoard(db,catalog).profile,work_mode:'remote',location:'India'}),false);
+  const profile={...extractFacts('Demo Candidate\nProjects\nInventory tracker\n- Built an inventory tracker for hardware procurement'),
+    track:'engineering',work_mode:'any',location:'',goal:'Discuss my inventory tracker',version:0};
+  confirmProfile(db,personalId,{confirmed:true,profile});
+  const waybill=readBoard(db,catalog,personalId).pool.explore.find(m=>m.companyId==='waybill');
+  assert.match(waybill.reason,/supply chain/);
+  assert.equal(waybill.route.kind,'careers_page');
+  assert.equal(waybill.role,null);
 });
 test('private pasted facts, chosen project, correction, goal and deletion stay scoped',t=>{
   const {db,catalog}=workspace(t);

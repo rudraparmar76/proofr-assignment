@@ -43,7 +43,12 @@ export default async function HowItWorks() {
       <section className="why-intro"><h2>Why this introduction?</h2><div className="reasons">
         <article><h3>Why this founder?</h3><p>Santanu Mondal has worked on battery management and charging systems. Coulomb AI monitors electric vehicle batteries.</p></article>
         <article><h3>Why this project?</h3><p>Riya’s parser and temperature charts show she can work with battery data. That gives her a specific technical question to ask.</p></article>
-        <article><h3>Is there an opening?</h3><p>The researched internship is in marketing. Riya can explore the engineering team and track that conversation separately from an application.</p></article>
+        <article><h3>Is there an opening?</h3><p>Coulomb has published a battery modelling internship. It specifies remote work but leaves eligible countries unclear. Riya would also need to check its modelling requirements.</p><a href="https://www.ycombinator.com/companies/coulomb-ai/jobs/Y65PGEG-battery-modelling-intern" target="_blank" rel="noreferrer">Read the engineering listing ↗</a></article>
+      </div></section>
+      <section className="why-intro" id="sources"><h2>Where do the listings come from?</h2><div className="reasons">
+        <article><h3>Discover the team</h3><p>We look for India operations, a named founder and a product problem. Search and startup directories help us find leads. Each card links to the evidence.</p><a href="https://www.ycombinator.com/companies/location/india">YC India directory ↗</a></article>
+        <article><h3>Read the job posting</h3><p>We open the specific role on the employer’s site, its recruiting platform or its YC jobs page. We record the requirements, work mode, location, pay and application instructions when published.</p><a href="https://job-boards.eu.greenhouse.io/groww/jobs/5049076101">Example employer posting ↗</a></article>
+        <article><h3>Check before applying</h3><p>The catalog is a curated snapshot. Listings leave open recommendations after 14 days without review, after a deadline or on confirmed closure. Each card shows its source dates. A domain mail check only establishes email routing.</p></article>
       </div></section>
       <section className="follow-through"><div><h2>Try it with your projects.</h2><p>Confirm your contribution, compare up to three matches and save a founder with the project you choose. Open the saved card to draft a message or set a follow-up.</p></div>
       <a href={account?'/board':'/signup'}>{account?'My board':'Create my board'} →</a></section>

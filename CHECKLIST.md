@@ -41,7 +41,11 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 - [x] Publish coverage with denominators and identify the next research batch. [Catalog coverage and gaps](data/README.md)
 - [x] Estimate cost per 1,000 attempted founders from a metered batch, including unsuccessful attempts. The baseline batch did not capture labor time.
 
+- [x] Reopen the employer-posted Coulomb battery modelling internship and YC jobs directory. Record remote work and unspecified eligible countries. Final totals are 19 roles including 18 listed and one closed, with 110 source references and 62 contact routes.
+
 ## 4. Build and test the experience
+
+- [x] Verify Sources and checks in the production browser flow, including Cityfurnish’s specific Fabric instructions and mobile card width. Verify catalog filters, account isolation, saved cards, draft review and capture. The production build, 16 Node tests, Python catalog tests and desktop/mobile walkthrough passed.
 
 - [x] Move Riya’s fictional résumé and founder example to **How it works**. Check the live homepage, signup, login and example page and verify the public link in Chromium on 6 December 2026.
 - [x] Verify that a new account starts with personal intake, even for a legacy sample query. Review and edit a pasted résumé, confirm it, see automatic matches, reopen the board after login, delete the personal profile and its capture, then repeat intake with a PDF. Check mobile width and account isolation.

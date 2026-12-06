@@ -64,7 +64,7 @@ export default function ProfileEditor({accountId,initial,projects,onSave,onDelet
       <button type="button" onClick={()=>change('projects',[...form.projects,emptyProject()])}>Add project</button>
       <section><h3>Search preferences</h3>
         <label>Internship track<select value={form.track} onChange={e=>change('track',e.target.value)}>
-          {['engineering','marketing','operations','developer_relations','science_partnerships'].map(t=><option value={t} key={t}>{t.replace('_',' ')}</option>)}</select></label>
+          {['engineering','marketing','operations','developer_relations','science_partnerships','design','analytics'].map(t=><option value={t} key={t}>{t.replace('_',' ')}</option>)}</select></label>
         <label>Required location<input value={form.location} placeholder="Leave blank for any location" onChange={e=>change('location',e.target.value)}/></label>
         <label>Work mode<select value={form.work_mode} onChange={e=>change('work_mode',e.target.value)}>{['any','remote','onsite','hybrid'].map(t=><option key={t}>{t}</option>)}</select></label>
         <label className="inline-check"><input type="checkbox" checked={!!form.paid_only} onChange={e=>change('paid_only',e.target.checked)}/>Require documented pay</label>

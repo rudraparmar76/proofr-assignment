@@ -30,7 +30,9 @@ export function cardDetails(db,catalog,id,profileId=sampleId) {
   if(row.role_id) match.eligible=roleFits(role,{...p,...JSON.parse(row.search_preferences)},projects);
   const project=projects.find(r=>r.id===row.project_id);
   Object.assign(match,fit(match,project,p));
-  const evidence=digest(project,match,p.name,p.goal);
+  // Presentation-only source metadata is independent of draft approval.
+  const {trust,...draftMatch}=match;
+  const evidence=digest(project,draftMatch,p.name,p.goal);
   return { ...row,match,project,evidence,stale:!!row.body && row.draft_evidence!==evidence,
     deliveries:db.prepare('SELECT * FROM delivery WHERE application_id=? ORDER BY rowid DESC').all(id),
     moves:db.prepare('SELECT stage,created_at FROM movement WHERE application_id=? ORDER BY id DESC').all(id) };

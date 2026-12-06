@@ -119,3 +119,11 @@ dialog.compare{width:min(1100px,100%)}
 @media(max-width:720px){.discovery-tabs{gap:2px}.discovery-tabs button{padding:7px 9px;font-size:.79rem}.discovery-search{padding:12px}.filter-row{gap:7px}.catalog-grid{grid-template-columns:1fr}}
 .profile-comparison{padding:9px 11px;border-left:2px solid #a7bda9;background:#f6f8f4;font-size:.78rem}
 .detail .profile-comparison p{margin:2px 0 0;line-height:1.45}
+.trust-card{margin:13px 0;padding:13px 14px;border:1px solid #bccdc3;border-top:3px solid #496f5a;border-radius:10px;background:#f4f7f2;overflow-wrap:anywhere}
+.trust-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.detail .trust-title h4{margin:0;font-size:.94rem;color:#1d4433}
+.trust-chip{font-size:.7rem;font-weight:650;border-radius:12px;padding:3px 8px}.trust-chip.current{color:#205132;background:#dbead9}.trust-chip.review{color:#583d1b;background:#f4e7ce}
+.trust-card dl{margin:10px 0 0}.trust-card dl>div{border-top:1px solid #d5e1d6;padding:9px 0 4px}
+.trust-card dt{font-size:.72rem;font-weight:700;color:#456151}.trust-card dd{margin:2px 0;font-size:.84rem;line-height:1.45}
+.trust-card small{display:block;font-size:.72rem;color:#4f6559}.detail .trust-card p{font-size:.8rem;margin:3px 0}
+.trust-card .route-action{display:inline-block;margin:5px 0;font-weight:650}

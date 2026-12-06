@@ -4,7 +4,7 @@ import { join } from 'node:path';
 export class BoardError extends Error {}
 export const sampleId = 'sample-riya';
 export const personalId = 'personal';
-export const tracks = ['engineering','marketing','operations','science_partnerships','developer_relations'];
+export const tracks = ['engineering','marketing','operations','science_partnerships','developer_relations','design','analytics'];
 export function projectsFor(db,id) {
   return db.prepare('SELECT id,name,contribution,original FROM project WHERE profile_id=? ORDER BY rowid').all(id);
 }

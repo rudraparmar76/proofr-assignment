@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import ProfileEditor from './profile-editor.jsx';
 import Matches,{RouteLink} from './matches.jsx';
-import {Evidence,RoleFacts} from './opportunity-evidence.jsx';
+import {Evidence,RoleFacts,TrustCard} from './opportunity-evidence.jsx';
 import Wordmark from './wordmark.jsx';
 
 const lanes = { shortlist:'Shortlisted', preparing:'Preparing', applied:'Applied / contacted', conversation:'In conversation', closed:'Closed' };
@@ -77,9 +77,8 @@ function Details({card,projects,mail,ai,act,busy}) {
     <Evidence match={m} option={m} project={card.project}>
     <label>Résumé project<select disabled={busy || dirty} value={card.project_id} onChange={e=>run('project',{projectId:e.target.value})}>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
     </Evidence>
-    <section><h3>{m.role?'Role and application route':'Hiring evidence'}</h3>
-      {m.role ? <><p><strong>{m.role.title}</strong> · {m.role.display_status}</p><RoleFacts role={m.role}/>{m.companyFact!==m.role.conditions && <p>{m.role.conditions}</p>}</> : <p>{m.hiringNote}</p>}
-      <RouteLink route={m.route}/></section>
+    {m.role && <section><h3>Role requirements</h3><RoleFacts role={m.role}/>{m.companyFact!==m.role.conditions && <p>{m.role.conditions}</p>}</section>}
+    <TrustCard match={m}/>
     <section><h3>Email draft</h3>
       {card.candidateWritten ? <p className="notice">The employer asks for candidate-written application answers. <RouteLink route={m.route}/></p> :
         <div className="ai-tools"><button disabled={busy || dirty} onClick={()=>setPreview(card.evidence)}>Draft with AI</button>

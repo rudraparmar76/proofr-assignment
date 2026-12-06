@@ -9,7 +9,7 @@ export function payStatus(role){
   return 'unspecified';
 }
 const normalize=value=>String(value||'').trim().toLowerCase().replaceAll('_',' ').replaceAll('bangalore','bengaluru');
-const cities=['mumbai','chennai','bengaluru','jalandhar'];
+const cities=['mumbai','chennai','bengaluru','jalandhar','gurugram','surat','delhi'];
 export function locationFits(role,location){
   const area=normalize(location),where=normalize(role.location);
   if(!area)return true;

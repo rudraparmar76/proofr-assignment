@@ -15,10 +15,10 @@
 |---|---:|
 | Companies | 43 |
 | Named founders or documented founding-team members | 81 |
-| Source references with review dates and section notes | 109 |
-| Individual internships or roles with an explicit intern option | 18 |
-| Listed roles / explicitly closed roles | 17 / 1 |
-| Role, company and founder contact routes | 61 |
+| Source references with review dates and section notes | 110 |
+| Individual internships or roles with an explicit intern option | 19 |
+| Listed roles / explicitly closed roles | 18 / 1 |
+| Role, company and founder contact routes | 62 |
 | Email domains with a dated positive MX lookup | 9 |
 
 Founder coverage is mutually exclusive. Of 81 people, **4** have a published individual professional address, **25** have an employer application page or hiring inbox as their best recorded route, and **52** have a directory only. Four direct addresses out of 81 people is **4.9% direct coverage within the accepted sample**. A shared form can serve multiple founders; the form belongs to the employer. This denominator does not include every discovery lead examined. No founder mailbox was probed or emailed. The domain check establishes mail routing only.
@@ -40,7 +40,7 @@ WHERE r.display_status = 'Open internship listed'
   AND r.work_mode = 'remote';
 ```
 
-On 6 December this returned Pradrix’s unpaid three-month India internship and SuperKalam’s Bengaluru-scoped React Native internship. The latter requires prior internship experience. Coulomb AI’s listed remote role is in marketing. An EV battery project can establish company fit without establishing a remote engineering opening. [Pradrix role](https://pradrix.com/careers/full-stack-engineer-intern) · [Coulomb role](https://coulomb.ai/JoinUs/MarketingIntern)
+On 6 December this returned Pradrix, SuperKalam and Coulomb AI. Country eligibility is a separate filter. Coulomb’s battery modelling role leaves eligible countries unspecified. [Employer-posted battery modelling role](https://www.ycombinator.com/companies/coulomb-ai/jobs/Y65PGEG-battery-modelling-intern)
 
 ## Research decisions and cases to revisit
 
