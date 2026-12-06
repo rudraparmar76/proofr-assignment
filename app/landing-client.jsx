@@ -87,7 +87,7 @@ const STEPS = [
   },
   {
     num: "04",
-    title: "Draft with Groq & export .eml",
+    title: "Draft mail & export .eml",
     text: "Preview the exact verified facts sent to Groq, edit the email in your own words, and save a self-test .eml.",
     cardTitle: "Draft & self-test",
     badge: "Consent required",
@@ -163,6 +163,7 @@ export default function LandingClient({ signedIn }) {
   const rootRef = useRef(null);
   const statementRef = useRef(null);
   const linksRef = useRef(null);
+  const vistaRef = useRef(null);
 
   const [scrolled, setScrolled] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -219,6 +220,50 @@ export default function LandingClient({ signedIn }) {
       window.removeEventListener("resize", on);
     };
   }, [words.length, reduced]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || reduced || typeof IntersectionObserver === "undefined") return;
+    const vh = window.innerHeight || 800;
+    const targets = Array.from(root.querySelectorAll(".cnl-reveal")).filter(
+      (el) => el.getBoundingClientRect().top > vh * 0.95,
+    );
+    targets.forEach((el) => el.classList.add("is-pending"));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove("is-pending");
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.14, rootMargin: "0px 0px -24px 0px" },
+    );
+    targets.forEach((el) => io.observe(el));
+    return () => {
+      io.disconnect();
+      targets.forEach((el) => el.classList.remove("is-pending"));
+    };
+  }, [reduced]);
+
+  const onVistaMove = (e) => {
+    const el = vistaRef.current;
+    if (!el || reduced || e.pointerType === "touch") return;
+    const r = el.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--cnl-mx", `${(nx * 18).toFixed(1)}px`);
+    el.style.setProperty("--cnl-my", `${(ny * 12).toFixed(1)}px`);
+  };
+
+  const onVistaLeave = () => {
+    setPaused(false);
+    const el = vistaRef.current;
+    if (!el) return;
+    el.style.setProperty("--cnl-mx", "0px");
+    el.style.setProperty("--cnl-my", "0px");
+  };
 
   const movePill = (e) => {
     const wrap = linksRef.current;
@@ -402,9 +447,11 @@ export default function LandingClient({ signedIn }) {
 
         <div className="cnl-hero-stage">
           <div
+            ref={vistaRef}
             className="cnl-vista cnl-hero-vista"
             onPointerEnter={() => setPaused(true)}
-            onPointerLeave={() => setPaused(false)}
+            onPointerMove={onVistaMove}
+            onPointerLeave={onVistaLeave}
           >
             <Ridges tones={FOG_RIDGES} uid={`${uid}-hero`} />
             <div className="cnl-vista-shade" />
@@ -415,7 +462,7 @@ export default function LandingClient({ signedIn }) {
               </span>
             </div>
 
-            <div className="cnl-chat">
+            <div className="cnl-chat" key={sceneIdx}>
               <div className="cnl-b cnl-b-alert">
                 <span className="cnl-b-dot" aria-hidden="true" />
                 <div>
@@ -517,7 +564,7 @@ export default function LandingClient({ signedIn }) {
             </ul>
           </div>
 
-          <div className="cnl-vista cnl-canvas-vista">
+          <div className="cnl-vista cnl-canvas-vista cnl-reveal">
             <Ridges tones={FOG_RIDGES} uid={`${uid}-canvas`} />
             <div className="cnl-vista-shade" />
             <div className="cnl-step-card" key={activeStep.num}>
@@ -555,7 +602,7 @@ export default function LandingClient({ signedIn }) {
           </h2>
         </div>
         <div className="cnl-pillar-grid">
-          <article className="cnl-pillar">
+          <article className="cnl-pillar cnl-reveal">
             <span className="cnl-pillar-num">01</span>
             <h3>Why this founder?</h3>
             <p>
@@ -563,7 +610,7 @@ export default function LandingClient({ signedIn }) {
               public source behind the recommendation.
             </p>
           </article>
-          <article className="cnl-pillar">
+          <article className="cnl-pillar cnl-reveal">
             <span className="cnl-pillar-num">02</span>
             <h3>Why this project?</h3>
             <p>
@@ -571,7 +618,7 @@ export default function LandingClient({ signedIn }) {
               work. Pick a different project if it tells your story better.
             </p>
           </article>
-          <article className="cnl-pillar">
+          <article className="cnl-pillar cnl-reveal">
             <span className="cnl-pillar-num">03</span>
             <h3>Is there an opening?</h3>
             <p>
@@ -586,7 +633,7 @@ export default function LandingClient({ signedIn }) {
       <section className="cnl-night">
         <div className="cnl-vista cnl-night-vista">
           <Ridges tones={NIGHT_RIDGES} stars uid={`${uid}-night`} />
-          <div className="cnl-night-in">
+          <div className="cnl-night-in cnl-reveal">
             <p className="cnl-kicker cnl-kicker--light">Ready when you are</p>
             <h2 className="cnl-h2 cnl-h2--light">
               From a match to a conversation.

@@ -188,12 +188,19 @@ button.ink-link:not(:disabled):hover {
   border-radius: 14px;
   padding: clamp(16px, 1.6vw, 25px);
   box-shadow: 0 18px 40px -20px rgba(16, 13, 11, 0.55);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
 }
 
 .project-paper {
   margin-right: 8%;
   background: #f8f5f0;
   transform: rotate(-1.2deg);
+}
+.project-paper:hover {
+  transform: rotate(0deg) translateY(-3px);
+}
+.founder-paper:hover {
+  transform: translateY(-3px);
 }
 
 .sample-paper h2,
@@ -361,6 +368,12 @@ button.ink-link:not(:disabled):hover {
   color: #111211;
   padding: 11px 20px;
   border-radius: 999px;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+.follow-through > a:hover {
+  transform: translateY(-2px);
+  background: #f8f5f0;
+  text-decoration: none;
 }
 
 .follow-through h2 {

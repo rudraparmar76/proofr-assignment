@@ -168,74 +168,98 @@ export default function CardDetails({ card, projects, mail, ai, act, busy }) {
               disabled={busy || dirty}
               onClick={() => setPreview(card.evidence)}
             >
-              Draft with Groq
+              Draft mail
             </button>
-            {preview === card.evidence && (
-              <section className="ai-preview">
-                <h3>Review what Groq receives</h3>
-                <p>
-                  Groq ({ai?.model}) uses only these verified facts to write a
-                  70–120 word personalized email, 3 subject options, and
-                  follow-ups.
-                </p>
-                <dl>
-                  {Object.entries(card.aiPreview || {})
-                    .filter(([, value]) => value)
-                    .map(([key, value]) => (
-                      <div key={key}>
-                        <dt>
-                          {{
-                            recipient: "Recipient",
-                            recipientRole: "Recipient role",
-                            company: "Company",
-                            companyFact: "Company evidence",
-                            founderBackground: "Founder background",
-                            role: "Target role",
-                            requirements: "Company requirements",
-                            project: "Project",
-                            contribution: "Confirmed contribution",
-                            portfolioUrl: "GitHub / portfolio",
-                            ask: "Goal",
-                          }[key] || key}
-                        </dt>
-                        <dd>{value}</dd>
-                      </div>
-                    ))}
-                </dl>
-                {card.body && (
-                  <p>
-                    The result replaces the current saved draft, including your
-                    edits.
-                  </p>
-                )}
-                {!ai?.configured && (
-                  <p>
-                    Set GROQ_API_KEY in .env.local and restart for Groq
-                    drafting.
-                  </p>
-                )}
-                <div className="actions">
-                  <button
-                    className="primary"
-                    disabled={busy || dirty || !ai?.configured}
-                    onClick={async () => {
-                      if (
-                        await run("compose", {
-                          evidence: preview,
-                          consent: true,
-                        })
-                      )
-                        setPreview(null);
-                    }}
-                  >
-                    {card.body
-                      ? "Confirm and replace draft"
-                      : "Confirm and draft"}
-                  </button>
-                  <button onClick={() => setPreview(null)}>Cancel</button>
-                </div>
-              </section>
-            )}
+            {preview === card.evidence && (() => {
+              const fields = card.aiPreview || {};
+              const metaItems = [
+                { key: "recipient", label: "Recipient", value: fields.recipient },
+                { key: "recipientRole", label: "Role", value: fields.recipientRole },
+                { key: "company", label: "Company", value: fields.company },
+                { key: "role", label: "Target role", value: fields.role },
+              ].filter((item) => item.value);
+              const detailItems = [
+                { key: "companyFact", label: "Company evidence", value: fields.companyFact },
+                { key: "founderBackground", label: "Founder background", value: fields.founderBackground },
+                { key: "requirements", label: "Requirements", value: fields.requirements },
+                { key: "project", label: "Project", value: fields.project },
+                { key: "contribution", label: "Confirmed contribution", value: fields.contribution },
+                { key: "ask", label: "Goal", value: fields.ask },
+              ].filter((item) => item.value);
+
+              return (
+                <section className="ai-preview">
+                  <div className="ai-preview-head">
+                    <h3>Review what is drafted</h3>
+                    <span className="ai-preview-badge">Verified facts only</span>
+                  </div>
+                  {metaItems.length > 0 && (
+                    <dl className="ai-preview-grid">
+                      {metaItems.map((item) => (
+                        <div key={item.key} className="ai-preview-cell">
+                          <dt>{item.label}</dt>
+                          <dd>{item.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {fields.portfolioUrl && (
+                    <div className="ai-preview-link">
+                      <span>GitHub / portfolio</span>
+                      <a
+                        href={fields.portfolioUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {fields.portfolioUrl} ↗
+                      </a>
+                    </div>
+                  )}
+                  {detailItems.length > 0 && (
+                    <dl className="ai-preview-blocks">
+                      {detailItems.map((item) => (
+                        <div key={item.key}>
+                          <dt>{item.label}</dt>
+                          <dd>{item.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {card.body && (
+                    <p className="ai-preview-note">
+                      The result replaces the current saved draft, including your
+                      edits.
+                    </p>
+                  )}
+                  {!ai?.configured && (
+                    <p className="ai-preview-note">
+                      Set GROQ_API_KEY in .env.local and restart for Groq
+                      drafting.
+                    </p>
+                  )}
+                  <div className="actions">
+                    <button
+                      className="primary"
+                      disabled={busy || dirty || !ai?.configured}
+                      onClick={async () => {
+                        if (
+                          await run("compose", {
+                            evidence: preview,
+                            consent: true,
+                          })
+                        )
+                          setPreview(null);
+                      }}
+                    >
+                      {card.body
+                        ? "Confirm and replace draft"
+                        : "Confirm and draft"}
+                    </button>
+                    <button onClick={() => setPreview(null)}>Cancel</button>
+                  </div>
+                </section>
+              );
+            })()}
           </div>
         )}
 
@@ -243,7 +267,7 @@ export default function CardDetails({ card, projects, mail, ai, act, busy }) {
           <>
             <p className="meta">
               {card.draft_method === "groq"
-                ? "Groq-assisted draft"
+                ? "AI-assisted draft"
                 : "Local draft"}{" "}
               ·{" "}
               <a
