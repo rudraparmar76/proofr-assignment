@@ -5,10 +5,9 @@ import {
   scrypt,
   timingSafeEqual,
 } from "node:crypto";
-import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
+import { getSupabaseAdmin } from "./supabase.js";
 
 const derive = promisify(scrypt);
 export const cookieName = "introfolio_session";
@@ -16,26 +15,6 @@ export const lifetime = 60 * 60 * 24 * 7;
 const root = () =>
   process.env.PROOFR_RUNTIME_DIR || join(process.cwd(), ".runtime");
 const fingerprint = (token) => createHash("sha256").update(token).digest("hex");
-
-function openAccounts() {
-  mkdirSync(root(), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(join(root(), "accounts.sqlite"), {
-    timeout: 5000,
-  });
-  db.exec(`
-    PRAGMA foreign_keys=ON;
-    CREATE TABLE IF NOT EXISTS account (
-      id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, verifier TEXT NOT NULL,
-      legacy INTEGER NOT NULL DEFAULT 0 CHECK(legacy IN (0,1))
-    );
-    CREATE UNIQUE INDEX IF NOT EXISTS legacy_owner ON account(legacy) WHERE legacy=1;
-    CREATE TABLE IF NOT EXISTS session (
-      digest TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES account(id), expires INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS auth_window (bucket TEXT PRIMARY KEY, until_ms INTEGER NOT NULL, attempts INTEGER NOT NULL);
-  `);
-  return db;
-}
 
 export class AccountError extends Error {
   constructor(message, status = 400) {
@@ -62,115 +41,125 @@ export async function authenticate(action, input) {
     throw new AccountError("Enter a valid email and password.");
   if (action === "signup" && password.length < 12)
     throw new AccountError("Use at least 12 characters for your password.");
-  const db = openAccounts();
-  try {
-    const now = Date.now();
-    db.prepare("DELETE FROM auth_window WHERE until_ms<=?").run(now);
-    const bucket =
-      action === "signup" ? "signup" : "login-" + fingerprint(email);
-    const window = db
-      .prepare(
-        `INSERT INTO auth_window VALUES (?,?,1) ON CONFLICT(bucket) DO UPDATE SET attempts=attempts+1 RETURNING attempts`,
-      )
-      .get(bucket, now + 900000);
-    if (window.attempts > 15)
-      throw new AccountError(
-        "Too many attempts. Try again in 15 minutes.",
-        429,
-      );
-    const current = db
-      .prepare("SELECT * FROM account WHERE email=?")
-      .get(email);
-    const salt =
-      action === "login" && current
-        ? current.salt
-        : randomBytes(16).toString("hex");
-    const verifier = await derive(password, salt, 64);
-    if (
-      action === "login" &&
-      (!current ||
-        !timingSafeEqual(verifier, Buffer.from(current.verifier, "hex")))
-    )
-      throw new AccountError("The email or password is incorrect.", 401);
-    const id = action === "signup" ? randomUUID() : current.id;
-    const token = randomBytes(32).toString("hex");
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      if (
-        action === "signup" &&
-        !db
-          .prepare(
-            "INSERT INTO account(id,email,salt,verifier) VALUES(?,?,?,?) ON CONFLICT(email) DO NOTHING",
-          )
-          .run(id, email, salt, verifier.toString("hex")).changes
-      )
+
+  const sb = getSupabaseAdmin();
+  const now = Date.now();
+  await sb.from("auth_window").delete().lte("until_ms", now);
+
+  const bucket =
+    action === "signup" ? "signup" : "login-" + fingerprint(email);
+  const { data: win } = await sb
+    .from("auth_window")
+    .select("attempts,until_ms")
+    .eq("bucket", bucket)
+    .maybeSingle();
+
+  const attempts = (win && win.until_ms > now ? win.attempts : 0) + 1;
+  await sb.from("auth_window").upsert(
+    { bucket, until_ms: win && win.until_ms > now ? win.until_ms : now + 900000, attempts },
+    { onConflict: "bucket" },
+  );
+  if (attempts > 15)
+    throw new AccountError(
+      "Too many attempts. Try again in 15 minutes.",
+      429,
+    );
+
+  const { data: current, error: lookupError } = await sb
+    .from("account")
+    .select("id,email,salt,verifier,legacy")
+    .eq("email", email)
+    .maybeSingle();
+  if (lookupError) throw new AccountError("Could not reach account store.", 500);
+
+  const salt =
+    action === "login" && current
+      ? current.salt
+      : randomBytes(16).toString("hex");
+  const verifier = await derive(password, salt, 64);
+
+  if (
+    action === "login" &&
+    (!current ||
+      !timingSafeEqual(verifier, Buffer.from(current.verifier, "hex")))
+  )
+    throw new AccountError("The email or password is incorrect.", 401);
+
+  if (action === "signup" && current)
+    throw new AccountError(
+      "An account already uses this email. Log in to continue.",
+      409,
+    );
+
+  const id = action === "signup" ? randomUUID() : current.id;
+  const token = randomBytes(32).toString("hex");
+
+  if (action === "signup") {
+    const { error: insertError } = await sb.from("account").insert({
+      id,
+      email,
+      salt,
+      verifier: verifier.toString("hex"),
+      legacy: false,
+    });
+    if (insertError) {
+      if (insertError.code === "23505") {
         throw new AccountError(
           "An account already uses this email. Log in to continue.",
           409,
         );
-      db.prepare("DELETE FROM session WHERE expires<=?").run(Date.now());
-      db.prepare("INSERT INTO session VALUES(?,?,?)").run(
-        fingerprint(token),
-        id,
-        Date.now() + lifetime * 1000,
-      );
-      if (action === "login")
-        db.prepare("DELETE FROM auth_window WHERE bucket=?").run(bucket);
-      db.exec("COMMIT");
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
+      }
+      throw new AccountError("Could not create account.", 500);
     }
-    return token;
-  } finally {
-    db.close();
   }
+
+  await sb.from("session").delete().lte("expires", Date.now());
+  const { error: sessionError } = await sb.from("session").insert({
+    digest: fingerprint(token),
+    account_id: id,
+    expires: Date.now() + lifetime * 1000,
+  });
+  if (sessionError) throw new AccountError("Could not create session.", 500);
+
+  if (action === "login") {
+    await sb.from("auth_window").delete().eq("bucket", bucket);
+  }
+  return token;
 }
 
-export function sessionAccount(token) {
+export async function sessionAccount(token) {
   if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return null;
-  const db = openAccounts();
-  try {
-    const account = db
-      .prepare(
-        "SELECT account.id,legacy FROM session JOIN account ON account.id=session.account_id WHERE digest=? AND expires>?",
-      )
-      .get(fingerprint(token), Date.now());
-    return account
-      ? { id: account.id, directory: directoryFor(account) }
-      : null;
-  } finally {
-    db.close();
-  }
+  const sb = getSupabaseAdmin();
+  const { data: session } = await sb
+    .from("session")
+    .select("account_id,expires,account(id,legacy)")
+    .eq("digest", fingerprint(token))
+    .gt("expires", Date.now())
+    .maybeSingle();
+  const account = session?.account;
+  return account ? { id: account.id, directory: directoryFor(account) } : null;
 }
 
-export function logout(token) {
+export async function logout(token) {
   if (!token) return;
-  const db = openAccounts();
-  try {
-    db.prepare("DELETE FROM session WHERE digest=?").run(fingerprint(token));
-  } finally {
-    db.close();
-  }
+  const sb = getSupabaseAdmin();
+  await sb.from("session").delete().eq("digest", fingerprint(token));
 }
 
-// Offline operator tools use the registered email. HTTP routes only accept a session.
-export function accountDirectory(email, legacy) {
-  const db = openAccounts();
-  try {
-    const account = db
-      .prepare("SELECT id,legacy FROM account WHERE email=?")
-      .get(normalize(email));
-    if (!account) throw new Error("Register this account first.");
-    if (legacy !== undefined) {
-      db.prepare("UPDATE account SET legacy=? WHERE id=?").run(
-        Number(legacy),
-        account.id,
-      );
-      account.legacy = legacy;
-    }
-    return directoryFor(account);
-  } finally {
-    db.close();
+export async function accountDirectory(email, legacy) {
+  const sb = getSupabaseAdmin();
+  const { data: account } = await sb
+    .from("account")
+    .select("id,legacy")
+    .eq("email", normalize(email))
+    .maybeSingle();
+  if (!account) throw new Error("Register this account first.");
+  if (legacy !== undefined) {
+    await sb
+      .from("account")
+      .update({ legacy: Boolean(legacy) })
+      .eq("id", account.id);
+    account.legacy = Boolean(legacy);
   }
+  return directoryFor(account);
 }

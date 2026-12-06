@@ -170,8 +170,8 @@ export async function compose(
   provider = requestPlan,
   key = process.env.GROQ_API_KEY,
 ) {
-  function reviewed() {
-    const card = cardDetails(db, catalog, input.id, profileId);
+  async function reviewed() {
+    const card = await cardDetails(db, catalog, input.id, profileId);
     if (
       input.consent !== true ||
       card.revision !== input.revision ||
@@ -186,29 +186,36 @@ export async function compose(
       );
     return card;
   }
-  const card = reviewed();
-  const profile = db
-    .prepare("SELECT name,goal,portfolio_url FROM profile WHERE id=?")
-    .get(profileId);
+  const card = await reviewed();
+  const { data: profile } = await db.sb
+    .from("profile")
+    .select("name,goal,portfolio_url")
+    .eq("account_id", db.accountId)
+    .eq("id", profileId)
+    .maybeSingle();
   const fields = draftPreview(card, profile);
   if (JSON.stringify(fields).length > 4500)
     throw new BoardError(
       "The excerpts exceed the AI input limit. Use the local template or shorten your confirmed facts.",
     );
   const cacheKey = digest(card.id, profileId, model, promptVersion, fields);
-  const saved = db
-    .prepare(
-      "SELECT plan FROM composition WHERE application_id=? AND cache_key=?",
-    )
-    .get(card.id, cacheKey);
+  const { data: saved } = await db.sb
+    .from("composition")
+    .select("plan")
+    .eq("application_id", card.id)
+    .eq("cache_key", cacheKey)
+    .maybeSingle();
   let plan,
     tokens = 0,
     elapsed = 0;
-  if (saved) plan = validate(JSON.parse(saved.plan), fields);
-  else {
+  if (saved) {
+    const rawPlan =
+      typeof saved.plan === "string" ? JSON.parse(saved.plan) : saved.plan;
+    plan = validate(rawPlan, fields);
+  } else {
     if (!key?.trim())
       throw new BoardError(
-        "Groq is not configured. Set GROQ_API_KEY in .env.local or use Create draft for the local template.",
+        "Groq is not configured. Set GROQ_API_KEY in .env.local.",
       );
     const start = performance.now();
     try {
@@ -226,23 +233,30 @@ export async function compose(
     } catch (err) {
       console.error("Groq compose failed:", err?.message || err);
       throw new BoardError(
-        "Groq could not return a verified draft. Your edits are preserved. Use the local template or try again later.",
+        "Groq could not return a verified draft. Your edits are preserved. Try again later.",
       );
     }
   }
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    reviewed();
-    const draft = render(plan, card, profile.name);
-    db.prepare(
-      "INSERT OR IGNORE INTO composition(application_id,cache_key,plan,tokens,latency_ms) VALUES (?,?,?,?,?)",
-    ).run(card.id, cacheKey, JSON.stringify(plan), tokens, elapsed);
-    db.prepare(
-      "UPDATE application SET subject=?,body=?,draft_evidence=?,draft_method='groq',revision=revision+1 WHERE id=?",
-    ).run(draft.subject, draft.body, card.evidence, card.id);
-    db.exec("COMMIT");
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+  const latest = await reviewed();
+  const draft = render(plan, latest, profile.name);
+  await db.sb.from("composition").upsert(
+    {
+      application_id: latest.id,
+      cache_key: cacheKey,
+      plan,
+      tokens,
+      latency_ms: elapsed,
+    },
+    { onConflict: "application_id,cache_key", ignoreDuplicates: true },
+  );
+  await db.sb
+    .from("application")
+    .update({
+      subject: draft.subject,
+      body: draft.body,
+      draft_evidence: latest.evidence,
+      draft_method: "groq",
+      revision: latest.revision + 1,
+    })
+    .eq("id", latest.id);
 }

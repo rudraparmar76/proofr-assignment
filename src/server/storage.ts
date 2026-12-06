@@ -1,206 +1,154 @@
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
-const projectRoot = process.cwd();
-const catalogId = 0x50524652;
-const runtimeId = 0x50525654;
+import { getSupabaseAdmin } from "./supabase.js";
 
-export function openCatalog(
-  path = join(projectRoot, "data", "startups.sqlite"),
-) {
-  const db = new DatabaseSync(path, { readOnly: true });
-  try {
-    if (
-      db.prepare("PRAGMA application_id").get()?.application_id !== catalogId ||
-      db.prepare("PRAGMA user_version").get()?.user_version !== 1
-    ) {
-      throw new Error(
-        "Expected a Proofr research snapshot at schema version 1.",
-      );
-    }
-    return db;
-  } catch (error) {
-    db.close();
-    throw error;
+export type RuntimeHandle = {
+  sb: ReturnType<typeof getSupabaseAdmin>;
+  accountId: string;
+  close: () => void;
+};
+
+export type CatalogData = {
+  founders: any[];
+  roles: any[];
+  routes: any[];
+  sources: any[];
+  india: any[];
+  mx: any[];
+  catalogRoles: any[];
+  close: () => void;
+};
+
+export async function openCatalog(): Promise<CatalogData> {
+  const sb = getSupabaseAdmin();
+  const [
+    { data: companies, error: cErr },
+    { data: sources, error: sErr },
+    { data: foundersRows, error: fErr },
+    { data: roles, error: rErr },
+    { data: routes, error: rtErr },
+    { data: mx, error: mxErr },
+  ] = await Promise.all([
+    sb.from("company").select("*"),
+    sb.from("source").select("*"),
+    sb.from("founder").select("*"),
+    sb.from("internship_review").select("*").order("company_id").order("id"),
+    sb.from("contact_route").select("*"),
+    sb.from("mail_domain_check").select("domain,checked_on"),
+  ]);
+
+  for (const err of [cErr, sErr, fErr, rErr, rtErr, mxErr]) {
+    if (err) throw new Error(`Catalog load failed: ${err.message}`);
   }
-}
 
-export function openRuntime(
-  directory = process.env.PROOFR_RUNTIME_DIR || join(projectRoot, ".runtime"),
-) {
-  mkdirSync(directory, { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(join(directory, "outreach.sqlite"), {
-    timeout: 5000,
+  const companyMap = new Map((companies || []).map((c) => [c.id, c]));
+  const sourceMap = new Map(
+    (sources || []).map((s) => [`${s.company_id}:${s.key}`, s]),
+  );
+
+  const founders = (foundersRows || []).flatMap((f) => {
+    const c = companyMap.get(f.company_id);
+    if (!c) return [];
+    const prodSrc = sourceMap.get(`${c.id}:${c.product_source}`);
+    const fSrc = sourceMap.get(`${c.id}:${f.source}`);
+    if (!prodSrc || !fSrc) return [];
+    return [
+      {
+        companyId: c.id,
+        company: c.name,
+        product: c.product,
+        theme: c.theme,
+        source: prodSrc.url,
+        reviewed: prodSrc.reviewed_on,
+        founderId: f.id,
+        founder: f.name,
+        founderRole: f.role,
+        background: f.background,
+        founderSource: fSrc.url,
+        founderReviewed: fSrc.reviewed_on,
+      },
+    ];
   });
-  try {
-    db.exec("PRAGMA foreign_keys = ON; BEGIN IMMEDIATE");
-    const id = db.prepare("PRAGMA application_id").get()?.application_id;
-    const version = db.prepare("PRAGMA user_version").get()?.user_version;
-    if (
-      id === 0 &&
-      version === 0 &&
-      !db.prepare("SELECT 1 FROM sqlite_schema LIMIT 1").get()
-    ) {
-      db.exec(`
-        CREATE TABLE profile (
-          id TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          is_sample INTEGER NOT NULL CHECK (is_sample IN (0, 1)),
-          track TEXT NOT NULL,
-          location TEXT NOT NULL,
-          work_mode TEXT NOT NULL
-        ) STRICT;
-        CREATE TABLE project (
-          profile_id TEXT NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
-          id TEXT NOT NULL,
-          name TEXT NOT NULL,
-          contribution TEXT NOT NULL,
-          PRIMARY KEY (profile_id, id)
-        ) STRICT;
-        PRAGMA application_id = ${runtimeId};
-        PRAGMA user_version = 1;
-      `);
-    } else if (
-      id !== runtimeId ||
-      ![1, 2, 3, 4, 5, 6, 7, 8].includes(Number(version))
-    ) {
-      throw new Error(
-        "Unrecognized private database or unsupported schema version.",
-      );
-    }
-    if (Number(version) < 2) {
-      db.exec(`
-        CREATE TABLE application (
-          id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, project_id TEXT NOT NULL,
-          company_id TEXT NOT NULL, founder_id TEXT NOT NULL, role_id TEXT NOT NULL,
-          stage TEXT NOT NULL DEFAULT 'shortlist'
-            CHECK(stage IN ('shortlist','preparing','applied','conversation','closed')),
-          revision INTEGER NOT NULL DEFAULT 1, subject TEXT, body TEXT, draft_evidence TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          UNIQUE(profile_id, company_id, founder_id, role_id),
-          FOREIGN KEY(profile_id,project_id) REFERENCES project(profile_id,id)
-        ) STRICT;
-        CREATE TABLE movement (
-          id INTEGER PRIMARY KEY, application_id TEXT NOT NULL REFERENCES application(id),
-          stage TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ) STRICT;
-        CREATE TABLE delivery (
-          id TEXT PRIMARY KEY, application_id TEXT NOT NULL REFERENCES application(id),
-          draft_hash TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('capture','smtp')),
-          recipient TEXT NOT NULL, intended_founder TEXT NOT NULL, message_id TEXT NOT NULL, reconciliation TEXT,
-          status TEXT NOT NULL CHECK(status IN ('unknown','captured','sent','failed')),
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ) STRICT;
-        CREATE UNIQUE INDEX one_dispatch ON delivery(application_id, draft_hash, mode)
-          WHERE status <> 'failed';
-        CREATE INDEX moves_by_card ON movement(application_id,id);
-        PRAGMA user_version = 2;
-      `);
-    }
-    if (Number(version) < 3) {
-      db.exec(`
-        ALTER TABLE profile ADD COLUMN education TEXT NOT NULL DEFAULT '';
-        ALTER TABLE profile ADD COLUMN employers TEXT NOT NULL DEFAULT '';
-        ALTER TABLE profile ADD COLUMN skills TEXT NOT NULL DEFAULT '';
-        ALTER TABLE profile ADD COLUMN interests TEXT NOT NULL DEFAULT '';
-        ALTER TABLE profile ADD COLUMN goal TEXT NOT NULL DEFAULT 'Discuss relevant work';
-        ALTER TABLE profile ADD COLUMN paid_only INTEGER NOT NULL DEFAULT 0 CHECK(paid_only IN (0,1));
-        ALTER TABLE profile ADD COLUMN version INTEGER NOT NULL DEFAULT 1;
-        ALTER TABLE project ADD COLUMN original TEXT NOT NULL DEFAULT '';
-        UPDATE project SET original=contribution;
-        PRAGMA user_version=3;
-      `);
-    }
-    if (Number(version) < 4) {
-      db.exec(`
-        CREATE TABLE match_review (
-          id TEXT PRIMARY KEY, profile_id TEXT NOT NULL REFERENCES profile(id) ON DELETE CASCADE,
-          company_id TEXT NOT NULL, founder_id TEXT NOT NULL, role_id TEXT NOT NULL,
-          application_id TEXT REFERENCES application(id) ON DELETE CASCADE,
-          UNIQUE(profile_id,company_id,founder_id,role_id)
-        ) STRICT;
-        PRAGMA user_version=4;
-      `);
-    }
-    if (Number(version) < 5) {
-      db.exec(`
-        ALTER TABLE application ADD COLUMN draft_method TEXT NOT NULL DEFAULT 'template';
-        CREATE TABLE composition (
-          application_id TEXT NOT NULL REFERENCES application(id) ON DELETE CASCADE,
-          cache_key TEXT NOT NULL, plan TEXT NOT NULL, tokens INTEGER NOT NULL, latency_ms INTEGER NOT NULL,
-          PRIMARY KEY(application_id,cache_key)
-        ) STRICT;
-        PRAGMA user_version=5;
-      `);
-    }
-    if (Number(version) < 6) {
-      db.exec(
-        "ALTER TABLE application ADD COLUMN search_preferences TEXT NOT NULL DEFAULT '{}'; PRAGMA user_version=6;",
-      );
-    }
-    if (Number(version) < 7) {
-      db.exec(`
-        ALTER TABLE application ADD COLUMN follow_up TEXT;
-        PRAGMA user_version=7;
-      `);
-    }
-    if (Number(version) < 8) {
-      db.exec(`
-        ALTER TABLE profile ADD COLUMN portfolio_url TEXT NOT NULL DEFAULT '';
-        PRAGMA user_version=8;
-      `);
-    }
-    db.exec("COMMIT");
-    return db;
-  } catch (error) {
-    db.close();
-    throw error;
-  }
+
+  const catalogRoles = (roles || [])
+    .map((r) => {
+      const c = companyMap.get(r.company_id);
+      return {
+        company: c?.name || r.company_id,
+        title: r.title,
+        track: r.track,
+        work_mode: r.work_mode,
+        location: r.location,
+        conditions: r.conditions,
+        display_status: r.display_status,
+        url: r.url,
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.company.localeCompare(b.company) || a.title.localeCompare(b.title),
+    );
+
+  return {
+    founders,
+    roles: roles || [],
+    routes: routes || [],
+    sources: sources || [],
+    india: (companies || []).map((c) => ({
+      id: c.id,
+      india_operations: c.india_operations,
+      india_source: c.india_source,
+    })),
+    mx: mx || [],
+    catalogRoles,
+    close: () => {},
+  };
 }
 
-interface SampleProfile {
+export function openRuntime(accountId: string): RuntimeHandle {
+  return {
+    sb: getSupabaseAdmin(),
+    accountId,
+    close: () => {},
+  };
+}
+
+export type SampleProfile = {
   id: string;
   name: string;
   track: string;
   location: string;
-  workMode: string;
+  work_mode?: string;
+  workMode?: string;
   projects: { id: string; name: string; contribution: string }[];
-}
+};
 
-export function seedSample(db: DatabaseSync, sample: SampleProfile) {
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const inserted = db
-      .prepare(
-        `
-      INSERT INTO profile (id, name, is_sample, track, location, work_mode)
-      VALUES (?, ?, 1, ?, ?, ?) ON CONFLICT (id) DO NOTHING
-    `,
-      )
-      .run(
-        sample.id,
-        sample.name,
-        sample.track,
-        sample.location,
-        sample.workMode,
-      );
-    if (inserted.changes) {
-      const insert = db.prepare(
-        "INSERT INTO project (profile_id, id, name, contribution, original) VALUES (?, ?, ?, ?, ?)",
-      );
-      for (const project of sample.projects) {
-        insert.run(
-          sample.id,
-          project.id,
-          project.name,
-          project.contribution,
-          project.contribution,
-        );
-      }
-    }
-    db.exec("COMMIT");
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
+export async function seedSample(db: RuntimeHandle, sample: SampleProfile) {
+  const { error: pErr } = await db.sb.from("profile").upsert(
+    {
+      account_id: db.accountId,
+      id: sample.id,
+      name: sample.name,
+      is_sample: true,
+      track: sample.track,
+      location: sample.location,
+      work_mode: sample.work_mode || sample.workMode || "any",
+    },
+    { onConflict: "account_id,id", ignoreDuplicates: true },
+  );
+  if (pErr) throw new Error(pErr.message);
+
+  const projects = sample.projects.map((p) => ({
+    account_id: db.accountId,
+    profile_id: sample.id,
+    id: p.id,
+    name: p.name,
+    original: p.contribution,
+    contribution: p.contribution,
+  }));
+  if (projects.length) {
+    const { error: prErr } = await db.sb.from("project").upsert(projects, {
+      onConflict: "account_id,profile_id,id",
+      ignoreDuplicates: true,
+    });
+    if (prErr) throw new Error(prErr.message);
   }
 }

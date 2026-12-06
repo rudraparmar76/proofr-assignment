@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import nodemailer from "nodemailer";
 import { BoardError, cardDetails, digest } from "./board.js";
 
@@ -8,20 +6,11 @@ export function mailConfig() {
   return { mode: "capture", recipient: "self-test@example.invalid" };
 }
 
-export async function dispatch(
-  config,
-  message,
-  directory = join(process.env.PROOFR_RUNTIME_DIR || ".runtime", "mail"),
-) {
+export async function dispatch(_config, message) {
   const result = await nodemailer
     .createTransport({ streamTransport: true, buffer: true })
     .sendMail(message);
-  await mkdir(directory, { recursive: true });
-  await writeFile(
-    join(directory, message.messageId.slice(1, -1) + ".eml"),
-    result.message,
-    { flag: "wx", mode: 0o600 },
-  );
+  return result.message.toString("utf8");
 }
 
 export async function sendTest(
@@ -44,7 +33,7 @@ export async function sendTest(
       "Self-test requests accept only the reviewed card and attempt key.",
     );
   }
-  const card = cardDetails(db, catalog, input.id, profileId);
+  const card = await cardDetails(db, catalog, input.id, profileId);
   if (
     !card.body ||
     card.stale ||
@@ -55,9 +44,15 @@ export async function sendTest(
     throw new BoardError(
       "Review the latest card evidence and saved draft before sending.",
     );
+
   const hash = digest(card.subject, card.body, card.evidence);
   const key = input.attemptKey;
-  const prior = db.prepare("SELECT * FROM delivery WHERE id=?").get(key);
+  const { data: prior } = await db.sb
+    .from("delivery")
+    .select("*")
+    .eq("id", key)
+    .maybeSingle();
+
   if (
     prior &&
     (prior.application_id !== card.id ||
@@ -65,34 +60,39 @@ export async function sendTest(
       prior.mode !== config.mode)
   )
     throw new BoardError("This attempt key belongs to another review.");
-  if (
-    db
-      .prepare(
-        "SELECT 1 FROM delivery WHERE application_id=? AND mode=? AND status='unknown' AND draft_hash<>?",
-      )
-      .get(card.id, config.mode, hash)
-  ) {
+  if (prior) return;
+
+  const { data: pending } = await db.sb
+    .from("delivery")
+    .select("id")
+    .eq("application_id", card.id)
+    .eq("mode", config.mode)
+    .eq("status", "unknown")
+    .neq("draft_hash", hash)
+    .limit(1);
+  if (pending?.length) {
     throw new BoardError(
       "Reconcile the earlier unknown delivery before testing a revised draft.",
     );
   }
+
   const recipient = config.recipient;
   const messageId = `<${randomUUID()}@proofr.local>`;
-  const inserted = db
-    .prepare(
-      `INSERT INTO delivery(id,application_id,draft_hash,mode,recipient,intended_founder,message_id,status)
-    VALUES (?,?,?,?,?,?,?,'unknown') ON CONFLICT DO NOTHING`,
-    )
-    .run(
-      key,
-      card.id,
-      hash,
-      config.mode,
-      recipient,
-      card.match.founder,
-      messageId,
-    );
-  if (!inserted.changes) return;
+  const { error: insErr } = await db.sb.from("delivery").insert({
+    id: key,
+    application_id: card.id,
+    draft_hash: hash,
+    mode: config.mode,
+    recipient,
+    intended_founder: card.match.founder,
+    message_id: messageId,
+    status: "unknown",
+  });
+  if (insErr) {
+    if (insErr.code === "23505") return;
+    throw new BoardError(insErr.message);
+  }
+
   const message = {
     from: recipient,
     to: recipient,
@@ -104,16 +104,20 @@ export async function sendTest(
     disableUrlAccess: true,
   };
   let status;
+  let emlContent = null;
   try {
-    await deliver(config, message);
+    const out = await deliver(config, message);
+    emlContent = typeof out === "string" ? out : null;
     status = config.mode === "capture" ? "captured" : "sent";
   } catch (error) {
-    // A transport timeout can follow acceptance. A duplicate dispatch would be unsafe.
     status =
       error.responseCode >= 400 ||
       ["EAUTH", "EDNS", "ECONNREFUSED"].includes(error.code)
         ? "failed"
         : "unknown";
   }
-  db.prepare("UPDATE delivery SET status=? WHERE id=?").run(status, key);
+  await db.sb
+    .from("delivery")
+    .update({ status, eml_content: emlContent })
+    .eq("id", key);
 }

@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
 import sample from "../examples/riya.json" with { type: "json" };
-import { openCatalog, openRuntime, seedSample } from "../src/server/storage.ts";
+import { seedSample } from "../src/server/storage.ts";
 import { cardDetails, updateBoard } from "../src/server/board.js";
 import { compose, draftPreview, model } from "../src/server/groq.js";
+import { createMockRuntime, loadSeedCatalog } from "./mock-supabase.js";
 
 const valid = {
   subjectOptions: [
@@ -25,34 +23,31 @@ const valid = {
   citations: ["project", "company", "requirements", "ask"],
 };
 
-function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), "proofr-groq-"));
-  const db = openRuntime(dir),
-    catalog = openCatalog();
-  t.after(() => {
-    db.close();
-    catalog.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-  seedSample(db, sample);
-  const id = updateBoard(db, catalog, {
+async function fixture() {
+  const db = createMockRuntime(),
+    catalog = loadSeedCatalog();
+  await seedSample(db, sample);
+  const id = await updateBoard(db, catalog, {
     action: "save",
     companyId: "pradrix",
     roleId: "full-stack",
     projectId: "payments-reconciliation",
   });
   const card = () => cardDetails(db, catalog, id);
-  const request = () => ({
-    id,
-    consent: true,
-    evidence: card().evidence,
-    revision: card().revision,
-  });
+  const request = async () => {
+    const current = await card();
+    return {
+      id,
+      consent: true,
+      evidence: current.evidence,
+      revision: current.revision,
+    };
+  };
   return { db, catalog, id, card, request };
 }
 
-test("Groq compose requires consent, caches strategy, rejects banned/ungrounded claims, and preserves edits", async (t) => {
-  const { db, catalog, id, card, request } = fixture(t);
+test("Groq compose requires consent, caches strategy, rejects banned/ungrounded claims, and preserves edits", async () => {
+  const { db, catalog, id, card, request } = await fixture();
   let calls = 0;
   const provider = async () => {
     calls++;
@@ -63,7 +58,7 @@ test("Groq compose requires consent, caches strategy, rejects banned/ungrounded 
     compose(
       db,
       catalog,
-      { ...request(), consent: false },
+      { ...(await request()), consent: false },
       sample.id,
       provider,
       "fixture-key",
@@ -72,67 +67,64 @@ test("Groq compose requires consent, caches strategy, rejects banned/ungrounded 
   );
   assert.equal(calls, 0);
 
-  await compose(db, catalog, request(), sample.id, provider, "fixture-key");
+  await compose(db, catalog, await request(), sample.id, provider, "fixture-key");
   assert.equal(calls, 1);
-  assert.equal(card().draft_method, "groq");
-  assert.equal(card().strategy.subjectOptions.length, 3);
-  assert.match(card().body, /^Hi Rinku,/);
-  assert.match(card().body, /Riya/);
+  let current = await card();
+  assert.equal(current.draft_method, "groq");
+  assert.equal(current.strategy.subjectOptions.length, 3);
+  assert.match(current.body, /^Hi Rinku,/);
+  assert.match(current.body, /Riya/);
 
-  // Cache hit on same evidence
-  await compose(db, catalog, request(), sample.id, provider, "fixture-key");
+  await compose(db, catalog, await request(), sample.id, provider, "fixture-key");
   assert.equal(calls, 1);
 
-  // Rejects ungrounded metrics and banned generic openings while preserving edits
-  updateBoard(db, catalog, {
+  await updateBoard(db, catalog, {
     action: "project",
     id,
-    revision: card().revision,
+    revision: (await card()).revision,
     projectId: "campus-events",
   });
-  updateBoard(db, catalog, {
+  await updateBoard(db, catalog, {
     action: "generate",
     id,
-    revision: card().revision,
+    revision: (await card()).revision,
   });
-  updateBoard(db, catalog, {
+  await updateBoard(db, catalog, {
     action: "edit",
     id,
-    revision: card().revision,
+    revision: (await card()).revision,
     subject: "Keep me",
     body: "My edited draft",
   });
   for (const bad of [
     { ...valid, body: valid.body + " It improved conversion by 95%." },
     { ...valid, body: "I hope this email finds you well.\n\n" + valid.body },
-    { ...valid, citations: ["project", "company", "ask"] }, // missing 'requirements'
+    { ...valid, citations: ["project", "company", "ask"] },
   ]) {
     await assert.rejects(
       compose(
         db,
         catalog,
-        request(),
+        await request(),
         sample.id,
         async () => ({ plan: bad }),
         "fixture-key",
       ),
       /verified draft/,
     );
-    assert.equal(card().body, "My edited draft");
+    assert.equal((await card()).body, "My edited draft");
   }
 });
 
 test("Groq REST adapter calls openai/gpt-oss-120b and validates structured output", async (t) => {
-  const { db, catalog, card, request } = fixture(t);
+  const { db, catalog, card, request } = await fixture();
   const fetchMock = t.mock.method(globalThis, "fetch", async (url, options) => {
     assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
     assert.equal(options.headers.Authorization, "Bearer fixture-key");
     const payload = JSON.parse(options.body);
     assert.equal(payload.model, model);
-    const preview = draftPreview(
-      card(),
-      db.prepare("SELECT * FROM profile WHERE id=?").get(sample.id),
-    );
+    const profile = db.tables.profile.find((p) => p.id === sample.id);
+    const preview = draftPreview(await card(), profile);
     assert.deepEqual(JSON.parse(payload.messages[1].content), preview);
     return Response.json({
       choices: [
@@ -142,7 +134,7 @@ test("Groq REST adapter calls openai/gpt-oss-120b and validates structured outpu
     });
   });
 
-  await compose(db, catalog, request(), sample.id, undefined, "fixture-key");
+  await compose(db, catalog, await request(), sample.id, undefined, "fixture-key");
   assert.equal(fetchMock.mock.callCount(), 1);
-  assert.equal(card().draft_method, "groq");
+  assert.equal((await card()).draft_method, "groq");
 });

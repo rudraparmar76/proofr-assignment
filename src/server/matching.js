@@ -105,29 +105,8 @@ export function roleFits(role, p, projects) {
 }
 
 export function loadCatalog(catalog) {
-  const founders = catalog
-    .prepare(
-      `SELECT c.id AS companyId,c.name AS company,c.product,c.theme,
-    s.url AS source,s.reviewed_on AS reviewed,f.id AS founderId,f.name AS founder,f.role AS founderRole,
-    f.background,fs.url AS founderSource,fs.reviewed_on AS founderReviewed FROM company c
-    JOIN founder f ON f.company_id=c.id JOIN source s ON s.company_id=c.id AND s.key=c.product_source
-    JOIN source fs ON fs.company_id=c.id AND fs.key=f.source`,
-    )
-    .all();
-  const roles = catalog
-    .prepare("SELECT * FROM internship_review ORDER BY company_id,id")
-    .all();
-  const routes = catalog
-    .prepare("SELECT * FROM contact_route ORDER BY rowid")
-    .all();
-  const sources = catalog.prepare("SELECT * FROM source").all();
-  const india = catalog
-    .prepare("SELECT id,india_operations,india_source FROM company")
-    .all();
-  const mx = catalog
-    .prepare("SELECT domain,checked_on FROM mail_domain_check")
-    .all();
-  return { founders, roles, routes, sources, india, mx };
+  if (catalog && Array.isArray(catalog.founders)) return catalog;
+  throw new Error("Expected loaded Supabase catalog data.");
 }
 
 export function describe(data, f, role, p) {
@@ -209,9 +188,9 @@ function order(a, b) {
     a.projectId.localeCompare(b.projectId)
   );
 }
-export function discoveryPool(db, catalog, p) {
+export async function discoveryPool(db, catalog, p) {
   const data = loadCatalog(catalog),
-    projects = projectsFor(db, p.id);
+    projects = await projectsFor(db, p.id);
   const ranked = { listed: [], explore: [], catalog: [] };
   for (const f of data.founders) {
     for (const role of [
@@ -247,15 +226,16 @@ export function discoveryPool(db, catalog, p) {
   }
   return ranked;
 }
-export function recommendations(
+export async function recommendations(
   db,
   catalog,
   p,
   filters = filtersFor(p),
-  pool = discoveryPool(db, catalog, p),
+  pool,
 ) {
+  const resolvedPool = pool || (await discoveryPool(db, catalog, p));
   return {
-    listed: shortlistResults(pool.listed, filters),
-    explore: shortlistResults(pool.explore, filters),
+    listed: shortlistResults(resolvedPool.listed, filters),
+    explore: shortlistResults(resolvedPool.explore, filters),
   };
 }

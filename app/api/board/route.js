@@ -7,8 +7,6 @@ import {
 } from "../../../src/server/board.js";
 import { compose, draftPreview, model } from "../../../src/server/groq.js";
 import { dispatch, mailConfig, sendTest } from "../../../src/server/mail.js";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { currentAccount } from "../../current-account.js";
 import { allowedRequest } from "../../../src/server/local-request.js";
 import {
@@ -39,28 +37,35 @@ async function handle(request) {
       request.headers.get("x-workspace") !== account.id
     )
       return reply({ error: "Your account changed. Reopen the board." }, 401);
-    catalog = openCatalog();
-    db = openRuntime(account.directory);
+    catalog = await openCatalog();
+    db = openRuntime(account.id);
     const config = mailConfig();
     const profileId = personalId;
     if (request.method === "GET") {
       const downloadId = new URL(request.url).searchParams.get("download");
       if (downloadId) {
-        const row = db
-          .prepare(
-            `SELECT d.message_id,a.company_id FROM delivery d JOIN application a ON a.id=d.application_id
-          WHERE d.id=? AND a.profile_id=? AND d.status='captured'`,
+        const { data: row } = await db.sb
+          .from("delivery")
+          .select(
+            "message_id,eml_content,status,application!inner(company_id,account_id,profile_id)",
           )
-          .get(downloadId, profileId);
-        if (!row || !/^<[a-f0-9-]{36}@proofr\.local>$/.test(row.message_id))
+          .eq("id", downloadId)
+          .eq("status", "captured")
+          .eq("application.account_id", account.id)
+          .eq("application.profile_id", profileId)
+          .maybeSingle();
+        if (
+          !row ||
+          !row.eml_content ||
+          !/^<[a-f0-9-]{36}@proofr\.local>$/.test(row.message_id)
+        )
           throw new BoardError("Saved .eml draft not found.");
-        const eml = await readFile(
-          join(account.directory, "mail", row.message_id.slice(1, -1) + ".eml"),
-        );
         const safeName =
-          String(row.company_id || "outreach").replace(/[^a-z0-9_-]+/gi, "-") +
-          "-draft.eml";
-        return new Response(eml, {
+          String(row.application?.company_id || "outreach").replace(
+            /[^a-z0-9_-]+/gi,
+            "-",
+          ) + "-draft.eml";
+        return new Response(row.eml_content, {
           status: 200,
           headers: {
             "Content-Type": "message/rfc822; charset=utf-8",
@@ -81,35 +86,34 @@ async function handle(request) {
             ? await readPdf(input.pdf)
             : extractFacts(input.text),
         });
-      if (input.action === "confirm") confirmProfile(db, profileId, input);
+      if (input.action === "confirm")
+        await confirmProfile(db, profileId, input);
       else if (
         input.action === "delete" &&
         profileId === personalId &&
         input.confirmed === true
       ) {
-        deletePersonal(db, account.directory);
+        await deletePersonal(db);
       } else if (input.action === "compose")
         await compose(db, catalog, input, profileId);
       else if (input.action === "send")
-        await sendTest(
-          db,
-          catalog,
-          input,
-          config,
-          (options, message) =>
-            dispatch(options, message, join(account.directory, "mail")),
-          profileId,
-        );
-      else selected = updateBoard(db, catalog, input, profileId);
+        await sendTest(db, catalog, input, config, dispatch, profileId);
+      else selected = await updateBoard(db, catalog, input, profileId);
     }
-    if (!db.prepare("SELECT 1 FROM profile WHERE id=?").get(personalId))
+    const { data: hasProfile } = await db.sb
+      .from("profile")
+      .select("id")
+      .eq("account_id", account.id)
+      .eq("id", personalId)
+      .maybeSingle();
+    if (!hasProfile)
       return reply({
         profile: null,
         hasPersonal: false,
         cards: [],
         projects: [],
       });
-    const board = readBoard(db, catalog, profileId);
+    const board = await readBoard(db, catalog, profileId);
     for (const card of board.cards) {
       card.aiPreview = draftPreview(card, board.profile);
       card.candidateWritten = ownWords(card.match);

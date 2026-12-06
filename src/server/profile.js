@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { rmSync } from "node:fs";
-import { join } from "node:path";
+
 export class BoardError extends Error {}
 export const sampleId = "sample-riya";
 export const personalId = "personal";
@@ -13,19 +12,24 @@ export const tracks = [
   "design",
   "analytics",
 ];
-export function projectsFor(db, id) {
-  return db
-    .prepare(
-      "SELECT id,name,contribution,original FROM project WHERE profile_id=? ORDER BY rowid",
-    )
-    .all(id);
+
+export async function projectsFor(db, id) {
+  const { data, error } = await db.sb
+    .from("project")
+    .select("id,name,contribution,original")
+    .eq("account_id", db.accountId)
+    .eq("profile_id", id);
+  if (error) throw new BoardError(error.message);
+  return data || [];
 }
+
 function field(value, max = 2000) {
   if (typeof value !== "string" || value.length > max)
     throw new BoardError("Review missing or overlong profile fields.");
   return value.trim();
 }
-export function confirmProfile(db, id, input) {
+
+export async function confirmProfile(db, id, input) {
   if (![sampleId, personalId].includes(id) || input.confirmed !== true)
     throw new BoardError("Confirm the facts before matching.");
   const p = input.profile;
@@ -54,9 +58,12 @@ export function confirmProfile(db, id, input) {
     throw new BoardError(
       "Enter a valid GitHub or portfolio URL starting with https:// or http://.",
     );
-  const facts = ["education", "employers", "skills", "interests"].map((k) =>
-    field(p[k]),
-  );
+  const [education, employers, skills, interests] = [
+    "education",
+    "employers",
+    "skills",
+    "interests",
+  ].map((k) => field(p[k]));
   const projects = p.projects.map((row) => ({
     id: row.id || randomUUID(),
     name: field(row.name, 180),
@@ -76,92 +83,103 @@ export function confirmProfile(db, id, input) {
     throw new BoardError(
       "Give each project a name and your own confirmed contribution.",
     );
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const current = db
-      .prepare("SELECT version FROM profile WHERE id=?")
-      .get(id);
-    if ((current?.version ?? 0) !== p.version)
-      throw new BoardError("This profile changed. Reopen it before editing.");
-    db.prepare(
-      `INSERT INTO profile(id,name,is_sample,track,location,work_mode,education,employers,skills,interests,goal,paid_only,portfolio_url)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,track=excluded.track,
-      location=excluded.location,work_mode=excluded.work_mode,education=excluded.education,employers=excluded.employers,
-      skills=excluded.skills,interests=excluded.interests,goal=excluded.goal,paid_only=excluded.paid_only,portfolio_url=excluded.portfolio_url,version=profile.version+1`,
-    ).run(
+
+  const { data: current, error: curErr } = await db.sb
+    .from("profile")
+    .select("version")
+    .eq("account_id", db.accountId)
+    .eq("id", id)
+    .maybeSingle();
+  if (curErr) throw new BoardError(curErr.message);
+  if ((current?.version ?? 0) !== p.version)
+    throw new BoardError("This profile changed. Reopen it before editing.");
+
+  const { error: upErr } = await db.sb.from("profile").upsert(
+    {
+      account_id: db.accountId,
       id,
       name,
-      Number(id === sampleId),
-      p.track,
-      field(p.location, 120),
-      p.work_mode,
-      ...facts,
+      is_sample: id === sampleId,
+      track: p.track,
+      location: field(p.location, 120),
+      work_mode: p.work_mode,
+      education,
+      employers,
+      skills,
+      interests,
       goal,
-      Number(!!p.paid_only),
-      portfolioUrl,
-    );
-    for (const old of projectsFor(db, id)) {
-      if (projects.some((p) => p.id === old.id)) continue;
-      if (
-        db
-          .prepare(
-            "SELECT 1 FROM application WHERE profile_id=? AND project_id=?",
-          )
-          .get(id, old.id)
-      )
-        throw new BoardError(
-          "Select another project on saved cards before removing this one.",
-        );
-      db.prepare("DELETE FROM project WHERE profile_id=? AND id=?").run(
-        id,
-        old.id,
+      paid_only: !!p.paid_only,
+      portfolio_url: portfolioUrl,
+      version: current ? current.version + 1 : 1,
+    },
+    { onConflict: "account_id,id" },
+  );
+  if (upErr) throw new BoardError(upErr.message);
+
+  const existingProjects = await projectsFor(db, id);
+  for (const old of existingProjects) {
+    if (projects.some((proj) => proj.id === old.id)) continue;
+    const { data: used } = await db.sb
+      .from("application")
+      .select("id")
+      .eq("account_id", db.accountId)
+      .eq("profile_id", id)
+      .eq("project_id", old.id)
+      .limit(1);
+    if (used?.length)
+      throw new BoardError(
+        "Select another project on saved cards before removing this one.",
       );
-    }
-    const upsert =
-      db.prepare(`INSERT INTO project(profile_id,id,name,original,contribution) VALUES (?,?,?,?,?)
-      ON CONFLICT(profile_id,id) DO UPDATE SET name=excluded.name,original=excluded.original,contribution=excluded.contribution`);
-    for (const r of projects)
-      upsert.run(id, r.id, r.name, r.original, r.contribution);
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
+    await db.sb
+      .from("project")
+      .delete()
+      .eq("account_id", db.accountId)
+      .eq("profile_id", id)
+      .eq("id", old.id);
   }
+
+  const { error: projErr } = await db.sb.from("project").upsert(
+    projects.map((r) => ({
+      account_id: db.accountId,
+      profile_id: id,
+      id: r.id,
+      name: r.name,
+      original: r.original,
+      contribution: r.contribution,
+    })),
+    { onConflict: "account_id,profile_id,id" },
+  );
+  if (projErr) throw new BoardError(projErr.message);
 }
-export function deletePersonal(
-  db,
-  directory = process.env.PROOFR_RUNTIME_DIR || ".runtime",
-) {
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const owned = "SELECT id FROM application WHERE profile_id=?";
-    const receipts = db
-      .prepare(
-        "SELECT message_id,status,mode FROM delivery WHERE application_id IN (" +
-          owned +
-          ")",
-      )
-      .all(personalId);
-    if (receipts.some((r) => r.status === "unknown"))
+
+export async function deletePersonal(db) {
+  const { data: apps } = await db.sb
+    .from("application")
+    .select("id")
+    .eq("account_id", db.accountId)
+    .eq("profile_id", personalId);
+  const appIds = (apps || []).map((a) => a.id);
+
+  if (appIds.length) {
+    const { data: unknownDeliveries } = await db.sb
+      .from("delivery")
+      .select("id")
+      .in("application_id", appIds)
+      .eq("status", "unknown")
+      .limit(1);
+    if (unknownDeliveries?.length)
       throw new BoardError(
         "Reconcile pending delivery attempts before deleting this profile.",
       );
-    for (const r of receipts.filter((r) => r.mode === "capture")) {
-      if (!/^<[a-f0-9-]{36}@proofr\.local>$/.test(r.message_id))
-        throw new BoardError("Unrecognized capture filename.");
-      rmSync(join(directory, "mail", r.message_id.slice(1, -1) + ".eml"), {
-        force: true,
-      });
-    }
-    for (const table of ["movement", "delivery"])
-      db.prepare(
-        "DELETE FROM " + table + " WHERE application_id IN (" + owned + ")",
-      ).run(personalId);
-    db.prepare("DELETE FROM application WHERE profile_id=?").run(personalId);
-    db.prepare("DELETE FROM profile WHERE id=?").run(personalId);
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
+
+    await db.sb.from("movement").delete().in("application_id", appIds);
+    await db.sb.from("delivery").delete().in("application_id", appIds);
+    await db.sb.from("application").delete().in("id", appIds);
   }
+
+  await db.sb
+    .from("profile")
+    .delete()
+    .eq("account_id", db.accountId)
+    .eq("id", personalId);
 }

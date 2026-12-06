@@ -1,92 +1,86 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import sample from "../examples/riya.json" with { type: "json" };
-import { openCatalog, openRuntime, seedSample } from "../src/server/storage.ts";
+import { seedSample } from "../src/server/storage.ts";
 import { cardDetails, updateBoard } from "../src/server/board.js";
 import { dispatch, mailConfig, sendTest } from "../src/server/mail.js";
+import { createMockRuntime, loadSeedCatalog } from "./mock-supabase.js";
 
-function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), "proofr-board-"));
-  const db = openRuntime(dir),
-    catalog = openCatalog();
-  t.after(() => {
-    db.close();
-    catalog.close();
-    rmSync(dir, { recursive: true, force: true });
+async function fixture() {
+  const db = createMockRuntime(),
+    catalog = loadSeedCatalog();
+  await seedSample(db, sample);
+  const id = await updateBoard(db, catalog, {
+    action: "add",
+    companyId: "coulomb",
   });
-  seedSample(db, sample);
-  const id = updateBoard(db, catalog, { action: "add", companyId: "coulomb" });
   const card = () => cardDetails(db, catalog, id);
-  const act = (action, fields) =>
-    updateBoard(db, catalog, {
+  const act = async (action, fields) => {
+    const current = await card();
+    return updateBoard(db, catalog, {
       id,
-      revision: card().revision,
+      revision: current.revision,
       action,
       ...fields,
     });
-  act("generate");
-  const input = () => ({
-    action: "send",
-    id,
-    revision: card().revision,
-    evidence: card().evidence,
-    attemptKey: randomUUID(),
-  });
-  return { db, catalog, card, act, input, dir };
+  };
+  await act("generate");
+  const input = async () => {
+    const current = await card();
+    return {
+      action: "send",
+      id,
+      revision: current.revision,
+      evidence: current.evidence,
+      attemptKey: randomUUID(),
+    };
+  };
+  return { db, catalog, card, act, input };
 }
 
-test("manual moves persist, repeated saves deduplicate, stale revisions reject", (t) => {
-  const { db, catalog, card, act, dir } = fixture(t);
-  assert.equal(act("add", { companyId: "coulomb" }), card().id);
-  const before = card();
-  act("move", { stage: "preparing" });
-  assert.throws(
-    () => act("move", { revision: before.revision, stage: "closed" }),
+test("manual moves persist, repeated saves deduplicate, stale revisions reject", async () => {
+  const { db, catalog, card, act } = await fixture();
+  const initial = await card();
+  assert.equal(await act("add", { companyId: "coulomb" }), initial.id);
+  const before = await card();
+  await act("move", { stage: "preparing" });
+  await assert.rejects(
+    act("move", { revision: before.revision, stage: "closed" }),
     /changed/,
   );
-  const second = openRuntime(dir);
-  try {
-    const current = cardDetails(second, catalog, before.id);
-    assert.equal(current.stage, "preparing");
-    assert.deepEqual(
-      current.moves.map((m) => m.stage),
-      ["preparing", "shortlist"],
-    );
-    assert.equal(
-      db.prepare("SELECT count(*) AS n FROM application").get().n,
-      1,
-    );
-  } finally {
-    second.close();
-  }
+  const current = await cardDetails(db, catalog, before.id);
+  assert.equal(current.stage, "preparing");
+  assert.deepEqual(
+    current.moves.map((m) => m.stage),
+    ["preparing", "shortlist"],
+  );
+  assert.equal(db.tables.application.length, 1);
 });
 
-test("project changes retain edits and block sending until explicit regeneration", async (t) => {
-  const { db, catalog, card, act, input } = fixture(t);
-  act("edit", { subject: "Edited subject", body: "My own words" });
-  const old = input();
-  act("project", { projectId: "campus-events" });
-  assert.equal(card().body, "My own words");
-  await assert.rejects(sendTest(db, catalog, old, mailConfig({})), /latest/);
-  act("generate");
-  assert.match(card().body, /waitlist/);
-  assert.equal(card().stale, false);
+test("project changes retain edits and block sending until explicit regeneration", async () => {
+  const { db, catalog, card, act, input } = await fixture();
+  await act("edit", { subject: "Edited subject", body: "My own words" });
+  const old = await input();
+  await act("project", { projectId: "campus-events" });
+  assert.equal((await card()).body, "My own words");
+  await assert.rejects(sendTest(db, catalog, old, mailConfig()), /latest/);
+  await act("generate");
+  const refreshed = await card();
+  assert.match(refreshed.body, /waitlist/);
+  assert.equal(refreshed.stale, false);
 });
 
-test("capture has one fixed recipient, survives duplicate sends and never moves card", async (t) => {
-  const { db, catalog, card, input, dir } = fixture(t);
-  const config = mailConfig({});
+test("capture has one fixed recipient, survives duplicate sends and never moves card", async () => {
+  const { db, catalog, card, input } = await fixture();
+  const config = mailConfig();
   let calls = 0;
   const deliver = async (c, msg) => {
     calls++;
     assert.deepEqual(msg.envelope.to, [config.recipient]);
-    await dispatch(c, msg, dir);
+    return dispatch(c, msg);
   };
-  const first = input();
+  const first = await input();
   await assert.rejects(
     sendTest(
       db,
@@ -98,44 +92,44 @@ test("capture has one fixed recipient, survives duplicate sends and never moves 
     /only/,
   );
   await Promise.all(
-    [first, first, input()].map((i) =>
+    [first, first, await input()].map((i) =>
       sendTest(db, catalog, i, config, deliver),
     ),
   );
   assert.equal(calls, 1);
-  const files = readdirSync(dir).filter((f) => f.endsWith(".eml"));
-  assert.equal(files.length, 1);
-  const mail = readFileSync(join(dir, files[0]), "utf8");
-  assert.match(mail, /^To: self-test@example.invalid\r?$/m);
-  assert.doesNotMatch(mail, /^(Bcc|Cc):/im);
-  assert.equal(card().deliveries[0].status, "captured");
-  assert.equal(card().stage, "shortlist");
+  assert.equal(db.tables.delivery.length, 1);
+  const eml = db.tables.delivery[0].eml_content;
+  assert.match(eml, /^To: self-test@example.invalid\r?$/m);
+  assert.doesNotMatch(eml, /^(Bcc|Cc):/im);
+  const current = await card();
+  assert.equal(current.deliveries[0].status, "captured");
+  assert.equal(current.stage, "shortlist");
 });
 
-test("a failed capture attempt can retry and an ambiguous attempt blocks redispatch", async (t) => {
-  const { db, catalog, card, input, act } = fixture(t);
+test("a failed capture attempt can retry and an ambiguous attempt blocks redispatch", async () => {
+  const { db, catalog, card, input, act } = await fixture();
   const config = mailConfig();
-  const first = input();
+  const first = await input();
   await sendTest(db, catalog, first, config, async () => {
     throw Object.assign(new Error(), { responseCode: 550 });
   });
-  assert.equal(card().deliveries[0].status, "failed");
+  assert.equal((await card()).deliveries[0].status, "failed");
   let calls = 0;
   const ambiguous = async () => {
     calls++;
     throw new Error("timeout");
   };
   await sendTest(db, catalog, first, config, ambiguous);
-  await sendTest(db, catalog, input(), config, ambiguous);
-  await sendTest(db, catalog, input(), config, ambiguous);
+  await sendTest(db, catalog, await input(), config, ambiguous);
+  await sendTest(db, catalog, await input(), config, ambiguous);
   assert.equal(calls, 1);
   assert.deepEqual(
-    card().deliveries.map((d) => d.status),
+    (await card()).deliveries.map((d) => d.status),
     ["unknown", "failed"],
   );
-  act("edit", { subject: "Correction", body: "Revised text." });
+  await act("edit", { subject: "Correction", body: "Revised text." });
   await assert.rejects(
-    sendTest(db, catalog, input(), config, ambiguous),
+    sendTest(db, catalog, await input(), config, ambiguous),
     /Reconcile/,
   );
 });

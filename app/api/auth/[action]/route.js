@@ -17,7 +17,7 @@ export async function POST(request, { params }) {
   const jar = await cookies();
   try {
     if (action === "logout") {
-      logout(jar.get(cookieName)?.value);
+      await logout(jar.get(cookieName)?.value);
       jar.delete(cookieName);
     } else if (action === "signup" || action === "login") {
       const token = await authenticate(action, await request.json());
