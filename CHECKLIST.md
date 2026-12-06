@@ -11,7 +11,7 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 ## Vercel release readiness · 6 December 2026
 
 - [x] Check the production homepage, signup, login and example pages. Signed-out board requests redirect to login and the board API returns 401. At revision `16a78d6`, the video returned HTML because the deployment excluded MP4 files. Allow only the tracked public walkthrough through the MP4 exclusion.
-- [ ] Verify that the deployed walkthrough serves MP4 bytes with seeking enabled after redeployment.
+- [x] Verify the public walkthrough after revision `26a6df4`. A range request returned HTTP 206, `video/mp4`, bytes 0–31 of 3,800,062 and the MP4 `ftyp` signature.
 
 Current runtime uses Supabase, Groq and downloadable email captures. Earlier SQLite, Gemini, SMTP and browser results are historical. Research seed revision `0249890`.
 
@@ -95,5 +95,6 @@ Current runtime uses Supabase, Groq and downloadable email captures. Earlier SQL
 
 - [ ] Time a clean walkthrough. Include a relevant founder, a wrong or closed match, a project swap, and a real self-test.
 - [ ] If participants are available, record observed choices, corrections and one improvement. Identify untested hypotheses. Keep an optional demo clearly labeled.
-- [ ] Verify the tool or GitHub setup link, short README and public methodology Google Doc. Use the brief’s nine headings, in order.
+- [x] Check the hosted tool landing page, README, Tally questions and private methodology draft. Verify all nine headings in order and inspect the exported three-page document.
+- [ ] Enable viewer access to the methodology and provide reviewers with source access. Check both links signed out or with the intended reviewer account. The repository is private.
 - [ ] Fill the form with actual counts, founder-email method and cost assumptions, applicant details, portfolio and hours. Check viewer access. The owner authorizes any external submission.
