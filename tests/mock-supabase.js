@@ -81,6 +81,7 @@ export function createMockRuntime(accountId = "test-account-id") {
           let out = rows.filter(matches).map((r) => ({ ...r }));
           if (orderBy) {
             const { col, asc } = orderBy;
+            if (!asc) out.reverse();
             out.sort((a, b) => {
               const cmp =
                 a[col] < b[col] ? -1 : a[col] > b[col] ? 1 : 0;

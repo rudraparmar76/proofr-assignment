@@ -55,6 +55,9 @@ button:not(:disabled):hover {
   border-color: rgba(17, 18, 17, 0.35);
   background: #fafaf8;
 }
+button:not(:disabled):active {
+  transform: scale(0.97);
+}
 :focus-visible {
   outline: 2px solid var(--agent);
   outline-offset: 2px;
@@ -338,8 +341,12 @@ dialog {
   color: var(--ink);
   background: var(--paper);
 }
+dialog[open] {
+  animation: drawerIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
 dialog::backdrop {
-  background: #202b2580;
+  background: rgba(20, 17, 15, 0.45);
+  backdrop-filter: blur(4px);
 }
 .sheet {
   min-height: 100%;
@@ -761,6 +768,72 @@ dialog.compare {
   background: #14110f;
   color: #f8f5f0;
   font: 400 1.4rem var(--serif);
+}
+.catalog-card {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
+}
+.catalog-card:hover,
+.pick:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -22px rgba(20, 17, 15, 0.28);
+  border-color: rgba(20, 17, 15, 0.18);
+}
+.catalog-card .actions {
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+}
+.catalog-card .actions label {
+  flex: 1 1 260px;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.catalog-card .actions select,
+.catalog-card .actions button {
+  min-height: 40px;
+}
+.catalog-card:hover .post-logo,
+.pick:hover .post-logo {
+  transform: scale(1.05);
+}
+.post-logo {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.board-main,
+.workspace-card {
+  animation: fadeRise 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+details[open] > *:not(summary) {
+  animation: fadeRise 0.22s ease;
+}
+@keyframes fadeRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 .catalog-card header {
   margin-bottom: 10px;

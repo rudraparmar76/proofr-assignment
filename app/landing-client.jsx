@@ -521,7 +521,7 @@ export default function LandingClient({ signedIn }) {
           <div className="cnl-vista cnl-canvas-vista">
             <Ridges tones={FOG_RIDGES} uid={`${uid}-canvas`} />
             <div className="cnl-vista-shade" />
-            <div className="cnl-step-card">
+            <div className="cnl-step-card" key={activeStep.num}>
               <div className="cnl-step-card-head">
                 <div>
                   <span className="cnl-kicker">{activeStep.badge}</span>
@@ -653,7 +653,7 @@ const CNL_CSS = `
 .cnl-svg{display:block;max-width:none;flex:none}
 
 .cnl-kicker{display:inline-flex;align-items:center;gap:10px;font:500 10.5px/1 var(--cnl-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cnl-ink)}
-.cnl-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cnl-accent);box-shadow:0 0 0 4px rgba(166,116,56,.18)}
+.cnl-kicker::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:var(--cnl-accent);box-shadow:0 0 0 4px rgba(166,116,56,.18)}
 .cnl-kicker--light{color:#efeeea}
 
 .cnl-nav{position:sticky;top:0;z-index:40;height:68px;display:flex;align-items:center;gap:20px;padding:0 28px;transition:background-color .35s,box-shadow .35s}
@@ -674,8 +674,9 @@ const CNL_CSS = `
 .cnl-sheet-links a{font-family:var(--cnl-serif);font-size:40px;line-height:1.15;letter-spacing:-.02em}
 .cnl-sheet-end{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
 
-.cnl-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 16px;border-radius:999px;background:var(--cnl-ink);color:var(--cnl-bg);font-size:13.5px;font-weight:500;white-space:nowrap;transition:background-color .2s,transform .2s;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 18px -8px rgba(0,0,0,.45)}
-.cnl-pill:hover{background:#242624}
+.cnl-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 16px;border-radius:999px;background:var(--cnl-ink);color:var(--cnl-bg);font-size:13.5px;font-weight:500;white-space:nowrap;transition:background-color .2s,transform .2s,box-shadow .25s;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 6px 18px -8px rgba(0,0,0,.45)}
+.cnl-pill:hover{background:#242624;transform:translateY(-1px)}
+.cnl-pill:active{transform:scale(.97)}
 .cnl-pill.is-lg{height:44px;padding:0 22px;font-size:14.5px}
 .cnl-pill.is-light{background:#fff;color:#111;border:1px solid rgba(17,18,17,.1);box-shadow:0 2px 10px -4px rgba(0,0,0,.1)}
 .cnl-pill.is-light:hover{background:#fafaf8}
@@ -687,10 +688,10 @@ const CNL_CSS = `
 .cnl-badge{display:inline-flex;align-items:center;gap:10px;height:28px;padding:0 10px 0 12px;border-radius:999px;background:var(--cnl-soft);font:500 10.5px/1 var(--cnl-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cnl-ink);margin-bottom:22px}
 .cnl-badge-dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--cnl-ink)}
 .cnl-badge-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--cnl-ink);opacity:0;animation:cnl-ping 2.6s var(--cnl-ease) infinite}
-.cnl-title{font-family:var(--cnl-serif);font-weight:400;font-size:clamp(44px,6.8vw,78px);line-height:1.02;letter-spacing:-.03em;color:var(--cnl-ink)}
+.cnl-title{font-family:var(--cnl-serif);font-weight:400;font-size:clamp(44px,6.8vw,78px);line-height:1.02;letter-spacing:-.03em;color:var(--cnl-ink);animation:cnl-fade-up .7s var(--cnl-ease) backwards}
 .cnl-line{display:block}
-.cnl-sub{margin-top:22px;max-width:44ch;font-size:15.5px;line-height:1.7;color:var(--cnl-mute)}
-.cnl-hero-cta{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cnl-sub{margin-top:22px;max-width:44ch;font-size:15.5px;line-height:1.7;color:var(--cnl-mute);animation:cnl-fade-up .7s var(--cnl-ease) .1s backwards}
+.cnl-hero-cta{margin-top:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;animation:cnl-fade-up .7s var(--cnl-ease) .18s backwards}
 
 .cnl-hero-stage{margin-top:54px;padding:0 24px}
 .cnl-vista{position:relative;overflow:hidden;border-radius:14px;background:#33403f;isolation:isolate}
@@ -702,7 +703,8 @@ const CNL_CSS = `
 .cnl-live::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25)}
 
 .cnl-chat{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:74px 20px 84px}
-.cnl-b{display:flex;gap:12px;border-radius:12px;font-size:13.5px;line-height:1.55;box-shadow:0 24px 50px -24px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.18)}
+.cnl-b{display:flex;gap:12px;border-radius:12px;font-size:13.5px;line-height:1.55;box-shadow:0 24px 50px -24px rgba(0,0,0,.55),0 2px 6px -2px rgba(0,0,0,.18);transition:transform .35s var(--cnl-ease)}
+.cnl-b:hover{transform:translateY(-3px)}
 .cnl-b-dot{width:7px;height:7px;border-radius:50%;flex:none;margin-top:.55em}
 .cnl-b-kicker{font:500 10px/1.2 var(--cnl-mono);text-transform:uppercase;letter-spacing:.06em;opacity:.68;margin-bottom:4px}
 .cnl-b-alert{background:var(--cnl-dark);color:#f2f2ef;padding:14px 20px 14px 16px;max-width:340px;margin-left:70px}
@@ -751,7 +753,7 @@ const CNL_CSS = `
 .cnl-steps li.is-on .cnl-step-body{grid-template-rows:1fr}
 
 .cnl-canvas-vista{min-height:460px;display:grid;place-items:center;padding:36px 24px}
-.cnl-step-card{position:relative;z-index:1;width:min(100%,420px);background:#fff;color:#111211;border-radius:14px;padding:24px;box-shadow:0 30px 60px -24px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.06)}
+.cnl-step-card{position:relative;z-index:1;width:min(100%,420px);background:#fff;color:#111211;border-radius:14px;padding:24px;box-shadow:0 30px 60px -24px rgba(0,0,0,.45);border:1px solid rgba(0,0,0,.06);animation:cnl-fade-up .35s var(--cnl-ease)}
 .cnl-step-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .cnl-step-card h4{margin-top:10px;font-family:var(--cnl-serif);font-size:28px;font-weight:400;line-height:1.05;letter-spacing:-.02em}
 .cnl-step-tag{font:500 11px/1 var(--cnl-mono);color:var(--cnl-faint);background:var(--cnl-soft);padding:6px 9px;border-radius:999px}
@@ -762,7 +764,8 @@ const CNL_CSS = `
 .cnl-pillars{max-width:1360px;margin:0 auto;padding:70px 48px 90px}
 .cnl-pillars-head{margin-bottom:34px}
 .cnl-pillar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.cnl-pillar{background:#fff;border:1px solid var(--cnl-line);border-radius:14px;padding:26px;box-shadow:0 12px 30px -22px rgba(0,0,0,.22)}
+.cnl-pillar{background:#fff;border:1px solid var(--cnl-line);border-radius:14px;padding:26px;box-shadow:0 12px 30px -22px rgba(0,0,0,.22);transition:transform .3s var(--cnl-ease),box-shadow .3s var(--cnl-ease)}
+.cnl-pillar:hover{transform:translateY(-4px);box-shadow:0 24px 44px -24px rgba(0,0,0,.3)}
 .cnl-pillar-num{display:inline-block;font:500 11px/1 var(--cnl-mono);color:var(--cnl-accent);margin-bottom:14px}
 .cnl-pillar h3{font-family:var(--cnl-serif);font-size:27px;font-weight:400;letter-spacing:-.02em;margin-bottom:10px}
 .cnl-pillar p{font-size:14px;line-height:1.65;color:var(--cnl-mute)}
@@ -783,6 +786,7 @@ const CNL_CSS = `
 
 @keyframes cnl-ping{0%{transform:scale(.9);opacity:.7}100%{transform:scale(2.4);opacity:0}}
 @keyframes cnl-eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes cnl-fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 @media (max-width:1024px){
   .cnl-canvas-pin{grid-template-columns:1fr;padding:20px 24px}

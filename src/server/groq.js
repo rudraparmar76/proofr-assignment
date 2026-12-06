@@ -140,7 +140,7 @@ async function requestPlan(fields, key) {
   };
 }
 
-function render(plan, card, name) {
+function render(plan, card, name, portfolioUrl = "") {
   const cleanBody = plan.body
     .trim()
     .replace(/^hi\s+[^\n,]+,\s*\n+/i, "")
@@ -152,13 +152,17 @@ function render(plan, card, name) {
       "",
     )
     .trim();
+  const link = String(portfolioUrl || "").trim();
+  const hasLink = link && cleanBody.toLowerCase().includes(link.toLowerCase());
+  const parts = [
+    "Hi " + card.match.founder.split(" ")[0] + ",",
+    cleanBody,
+    link && !hasLink ? `Portfolio: ${link}` : "",
+    name,
+  ].filter(Boolean);
   return {
     subject: plan.subject.replace(/[\r\n]+/g, " ").slice(0, 200),
-    body: [
-      "Hi " + card.match.founder.split(" ")[0] + ",",
-      cleanBody,
-      name,
-    ].join("\n\n"),
+    body: parts.join("\n\n"),
   };
 }
 
@@ -238,7 +242,7 @@ export async function compose(
     }
   }
   const latest = await reviewed();
-  const draft = render(plan, latest, profile.name);
+  const draft = render(plan, latest, profile.name, profile.portfolio_url);
   await db.sb.from("composition").upsert(
     {
       application_id: latest.id,

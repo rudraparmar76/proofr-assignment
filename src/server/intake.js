@@ -188,19 +188,48 @@ function projectFacts(lines) {
   return result;
 }
 
+const EMAIL_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "yahoo.com",
+  "icloud.com",
+  "me.com",
+  "proton.me",
+  "protonmail.com",
+]);
+
 function extractPortfolioUrl(line) {
-  const github = line.match(
+  const withoutEmails = line.replace(
+    /\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi,
+    " ",
+  );
+  const github = withoutEmails.match(
     /(?:https?:\/\/)?(?:www\.)?github\.com\/[a-z0-9_-]+(?:\/[a-z0-9_.-]+)?/i,
   );
   if (github)
     return github[0].startsWith("http") ? github[0] : "https://" + github[0];
   const urls =
-    line.match(
-      /(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s|•]*)?/gi,
+    withoutEmails.match(
+      /(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\/[^\s|•,)]*)?/gi,
     ) || [];
   for (const raw of urls) {
-    if (/@|linkedin\.com/i.test(raw)) continue;
-    return raw.startsWith("http") ? raw : "https://" + raw;
+    const clean = raw.replace(/[.,;)]+$/, "");
+    if (!clean) continue;
+    const host = clean
+      .replace(/^https?:\/\//i, "")
+      .replace(/^www\./i, "")
+      .split("/")[0]
+      .toLowerCase();
+    if (
+      host.includes("linkedin.com") ||
+      EMAIL_DOMAINS.has(host) ||
+      /^(node\.js|next\.js|react\.js|vue\.js|express\.js|three\.js)$/i.test(clean)
+    )
+      continue;
+    return clean.startsWith("http") ? clean : "https://" + clean;
   }
   return "";
 }
@@ -310,17 +339,38 @@ export async function readPdf(encoded) {
     });
     if (pdf.numPages > 30) throw Error();
     const pages = [];
+    const annotationUrls = [];
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const { items } = await page.getTextContent();
       pages.push(...pageLines(items));
+      if (typeof page.getAnnotations === "function") {
+        try {
+          const annots = await page.getAnnotations();
+          for (const a of annots || []) {
+            if (typeof a?.url === "string" && /^https?:\/\//i.test(a.url)) {
+              annotationUrls.push(a.url);
+            }
+          }
+        } catch {}
+      }
     }
     const text = pages.join("\n").trim();
     if (!text)
       throw new BoardError(
         "No readable text was found in this PDF (it may be scanned or image-only). Paste your résumé text instead.",
       );
-    return extractFacts(text);
+    const facts = extractFacts(text);
+    if (!facts.portfolio_url && annotationUrls.length) {
+      for (const url of annotationUrls) {
+        const picked = extractPortfolioUrl(url);
+        if (picked) {
+          facts.portfolio_url = picked;
+          break;
+        }
+      }
+    }
+    return facts;
   } catch (err) {
     if (err instanceof BoardError) throw err;
     throw new BoardError(
