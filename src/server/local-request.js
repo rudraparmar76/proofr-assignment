@@ -7,6 +7,12 @@ export function trustedOrigin(request, env = process.env) {
     return "http://" + host;
   }
   const origins = [env.APP_ORIGIN];
+  // The public submission alias can differ from the generated deployment URL.
+  // Vercel also allows projects to disable its system environment variables.
+  if (!env.APP_ORIGIN && (env.VERCEL_ENV === "production" ||
+      (!env.VERCEL_ENV && env.NODE_ENV === "production"))) {
+    origins.push("https://proofr-outreach-kappa.vercel.app");
+  }
   if (env.VERCEL) {
     const domains = [env.VERCEL_URL, env.VERCEL_BRANCH_URL];
     if (env.VERCEL_ENV === "production")

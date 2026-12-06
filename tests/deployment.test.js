@@ -41,6 +41,18 @@ test("only exact configured HTTPS hosts are trusted for their deployment", () =>
   }
 });
 
+test("the published submission alias works with and without Vercel system variables", () => {
+  const host = "proofr-outreach-kappa.vercel.app";
+  for (const env of [{ NODE_ENV: "production" }, { ...preview, VERCEL_ENV: "production" }]) {
+    assert.equal(allowedRequest(req(host, undefined, "GET"), env), true);
+    assert.equal(allowedRequest(req(host), env), true);
+    assert.equal(allowedRequest(req(host, "https://other.example"), env), false);
+    assert.equal(allowedRequest(req(host + ".example"), env), false);
+  }
+  assert.equal(allowedRequest(req(host), { ...preview, NODE_ENV: "production" }), false);
+  assert.equal(allowedRequest(req(host), {}), false);
+});
+
 test("reject cross-origin writes, lookalike hosts, spoofed proxies and forms", () => {
   const host = preview.VERCEL_URL;
   for (const r of [

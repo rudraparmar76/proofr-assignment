@@ -10,6 +10,8 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## Vercel release readiness · 6 December 2026
 
+- [x] Add a regression test for the published submission alias. Before the fix, anonymous GET requests to the hosted board API returned a hostname error (403). All 21 Node tests pass with the alias accepted on production and same-origin write checks retained.
+
 - [x] Check the production homepage, signup, login and example pages. Signed-out board requests redirect to login and the board API returns 401. At revision `16a78d6`, the video returned HTML because the deployment excluded MP4 files. Allow only the tracked public walkthrough through the MP4 exclusion.
 - [x] Verify the public walkthrough after revision `26a6df4`. A range request returned HTTP 206, `video/mp4`, bytes 0–31 of 3,800,062 and the MP4 `ftyp` signature.
 
