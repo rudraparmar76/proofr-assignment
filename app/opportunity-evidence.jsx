@@ -162,6 +162,19 @@ export function Evidence({ match: m, option, project, children }) {
       </div>
       <div>
         <h4>Why this matches</h4>
+        {option.scoreBreakdown && (
+          <div className="score-breakdown" aria-label="Score breakdown">
+            <span>Fit {option.scoreBreakdown.total}/4</span>
+            {option.scoreBreakdown.base > 0 && (
+              <span>
+                {basis} (+{option.scoreBreakdown.base})
+              </span>
+            )}
+            {option.scoreBreakdown.founderBonus > 0 && (
+              <span>Founder background (+1)</span>
+            )}
+          </div>
+        )}
         <p>{reason}</p>
         {basis === "Confirmed interest" && (
           <blockquote>{option.candidateFact}</blockquote>

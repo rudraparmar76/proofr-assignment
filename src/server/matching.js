@@ -153,6 +153,7 @@ export function fit(match, project, p) {
   if (!signal)
     return {
       score: 0,
+      scoreBreakdown: { base: 0, founderBonus: 0, total: 0 },
       reason: "No documented overlap for this project.",
       candidateFact: project.contribution,
       evidenceUrl: match.source,
@@ -164,6 +165,11 @@ export function fit(match, project, p) {
   const roleEvidence = !problem && !companySkill && !!roleSkill;
   return {
     score: score + Number(!!remit),
+    scoreBreakdown: {
+      base: score,
+      founderBonus: remit ? 1 : 0,
+      total: score + Number(!!remit),
+    },
     reason:
       (score === 3
         ? "Project overlap"

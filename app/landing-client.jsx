@@ -663,6 +663,39 @@ export default function LandingClient({ signedIn }) {
             </p>
           </article>
         </div>
+
+        <div className="cnl-scoring cnl-reveal" aria-label="Deterministic scoring rubric">
+          <div className="cnl-scoring-head">
+            <p className="cnl-kicker">0–4 Scoring mechanism</p>
+            <h3>Transparent, deterministic ranking</h3>
+            <p>
+              Every match is scored from 0 to 4 using confirmed facts—never
+              black-box heuristics—then sorted by score and source recency.
+            </p>
+          </div>
+          <div className="cnl-scoring-grid">
+            <div className="cnl-score-item">
+              <span className="cnl-score-pts">+3</span>
+              <strong>Domain &amp; problem overlap</strong>
+              <p>Your résumé project tackles the same problem space as the team.</p>
+            </div>
+            <div className="cnl-score-item">
+              <span className="cnl-score-pts">+2</span>
+              <strong>Skill &amp; role alignment</strong>
+              <p>Your project demonstrates tools or languages in the role or product.</p>
+            </div>
+            <div className="cnl-score-item">
+              <span className="cnl-score-pts">+1</span>
+              <strong>Confirmed interest</strong>
+              <p>Your stated interests align with the company’s domain.</p>
+            </div>
+            <div className="cnl-score-item">
+              <span className="cnl-score-pts">+1</span>
+              <strong>Founder background bonus</strong>
+              <p>The founder’s own documented background overlaps your work.</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="cnl-night">
