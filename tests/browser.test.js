@@ -27,7 +27,7 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     let ready = false;
     for (let i=0;i<80;i++) {
       if(server.exitCode!==null) break;
-      try {ready=(await fetch(url+'/api/board')).ok;} catch {}
+      try {ready=(await fetch(url)).ok;} catch {}
       if(ready) break;
       await new Promise(resolve=>setTimeout(resolve,250));
     }
@@ -36,8 +36,26 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
       'C:/Program Files/Google/Chrome/Application/chrome.exe',
       'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p && existsSync(p));
     browser = await chromium.launch({executablePath:installed});
-    const page = await browser.newPage({viewport:{width:1360,height:880},hasTouch:true});
+    const context = await browser.newContext({viewport:{width:1360,height:880},hasTouch:true});
+    const page = await context.newPage();
+    const email='student@example.invalid',password='fictional walkthrough only';
+    assert.equal((await fetch(url+'/api/board')).status,401);
+    await page.goto(url+'/board');
+    await page.waitForURL(url+'/login');
     await page.goto(url);
+    await page.getByRole('heading',{name:'Why this founder?'}).waitFor();
+    if(process.env.INTROFOLIO_SCREENSHOTS) await page.screenshot({path:join(process.env.INTROFOLIO_SCREENSHOTS,'introfolio-desktop.png'),fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile landing fits the viewport');
+    if(process.env.INTROFOLIO_SCREENSHOTS) await page.screenshot({path:join(process.env.INTROFOLIO_SCREENSHOTS,'introfolio-mobile.png'),fullPage:true});
+    await page.getByRole('link',{name:'Create my board'}).click();
+    await page.getByLabel('Email',{exact:true}).fill(email);
+    await page.getByLabel('Password',{exact:true}).fill(password);
+    await page.getByRole('button',{name:'Create account'}).click();
+    await page.waitForURL(url+'/board');
+    const cookie=(await page.context().cookies()).find(c=>c.name==='introfolio_session');
+    assert.ok(cookie.httpOnly);
+    await page.setViewportSize({width:1360,height:880});
     const find=page.getByRole('button',{name:'Find opportunities',exact:true});
     await find.first().click();
     await page.getByRole('dialog',{name:'Find opportunities'}).getByRole('button',{name:'Close panel'}).click();
@@ -104,7 +122,8 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.getByRole('button',{name:'Listed internship',exact:true}).click();
     assert.equal(await page.locator('.card').count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'No page-level horizontal overflow');
-    assert.equal((await readdir(join(directory,'mail'))).length,1);
+    const [firstAccount]=await readdir(join(directory,'accounts'));
+    assert.equal((await readdir(join(directory,'accounts',firstAccount,'mail'))).length,1);
     await page.getByLabel('Active workspace').selectOption('create');
     const upload=page.getByLabel('Text-based PDF');
     await upload.setInputFiles({name:'fictional.pdf',mimeType:'application/pdf',buffer:resumePdf([
@@ -135,6 +154,32 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.getByRole('button',{name:'Delete my profile'}).click();
     await page.getByRole('button',{name:'Confirm deletion'}).click();
     await page.getByRole('region',{name:'In conversation',exact:true}).getByRole('button',{name:/Coulomb AI/}).waitFor();
+    const otherTab=await page.context().newPage();
+    await otherTab.goto(url+'/board');
+    await otherTab.getByRole('button',{name:'Edit profile'}).waitFor();
+    await page.getByRole('button',{name:'Log out'}).click();
+    await otherTab.waitForURL(url+'/login');
+    await otherTab.close();
+    await page.waitForURL(url+'/');
+    assert.equal((await fetch(url+'/api/board',{headers:{cookie:cookie.name+'='+cookie.value}})).status,401);
+    await page.getByRole('link',{name:'Log in'}).click();
+    await page.getByLabel('Email',{exact:true}).fill(email);
+    await page.getByLabel('Password',{exact:true}).fill('incorrect password');
+    await page.getByRole('button',{name:'Log in'}).click();
+    await page.getByText('The email or password is incorrect.',{exact:true}).waitFor();
+    await page.getByLabel('Password',{exact:true}).fill(password);
+    await page.getByRole('button',{name:'Log in'}).click();
+    await page.getByRole('region',{name:'In conversation',exact:true}).getByRole('button',{name:/Coulomb AI/}).waitFor();
+    const second=await browser.newContext();
+    assert.equal((await second.request.post(url+'/api/auth/signup',{headers:{origin:'http://example.invalid'},data:{email,password}})).status(),403);
+    const registration=await second.request.post(url+'/api/auth/signup',{headers:{origin:url},data:{email:'another@example.invalid',password}});
+    assert.ok(registration.ok());
+    const staleWrite=await second.request.post(url+'/api/board',{headers:{origin:url,'X-Workspace':firstAccount},data:{action:'extract',text:'old workspace'}});
+    assert.equal(staleWrite.status(),401);
+    const otherBoard=await (await second.request.get(url+'/api/board')).json();
+    assert.equal(otherBoard.cards.length,0);
+    assert.equal(!!otherBoard.hasPersonal,false);
+    await second.close();
   } finally {
     await browser?.close();
     if (server.exitCode===null) server.kill();

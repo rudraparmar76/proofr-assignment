@@ -45,7 +45,7 @@ export function confirmProfile(db,id,input) {
     db.exec('COMMIT');
   } catch(e){db.exec('ROLLBACK');throw e;}
 }
-export function deletePersonal(db) {
+export function deletePersonal(db,directory=process.env.PROOFR_RUNTIME_DIR||'.runtime') {
   db.exec('BEGIN IMMEDIATE');
   try {
     const owned='SELECT id FROM application WHERE profile_id=?';
@@ -53,7 +53,7 @@ export function deletePersonal(db) {
     if(receipts.some(r=>r.status==='unknown')) throw new BoardError('Reconcile pending delivery attempts before deleting this profile.');
     for(const r of receipts.filter(r=>r.mode==='capture')) {
       if (!/^<[a-f0-9-]{36}@proofr\.local>$/.test(r.message_id)) throw new BoardError('Unrecognized capture filename.');
-      rmSync(join(process.env.PROOFR_RUNTIME_DIR||'.runtime','mail',r.message_id.slice(1,-1)+'.eml'),{force:true});
+      rmSync(join(directory,'mail',r.message_id.slice(1,-1)+'.eml'),{force:true});
     }
     for(const table of ['movement','delivery']) db.prepare('DELETE FROM '+table+' WHERE application_id IN ('+owned+')').run(personalId);
     db.prepare('DELETE FROM application WHERE profile_id=?').run(personalId);

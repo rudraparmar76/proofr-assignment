@@ -1,4 +1,4 @@
-# Proofr Outreach
+# Introfolio
 
 A local internship application board for choosing a founder, selecting a résumé project and tracking outreach. Use Riya’s fictional sample or confirm your own résumé. Each workspace has its own projects, drafts and board history.
 
@@ -14,26 +14,32 @@ npm run dev
 
 Setup reports 18 companies, 31 founder or founding-team records and three sample projects. It creates `.runtime/outreach.sqlite` on first use. Running setup again preserves edits. Windows PowerShell users can use `npm.cmd` if local execution policy blocks `npm.ps1`.
 
-Open [the local board](http://127.0.0.1:3000). Choose **Find opportunities** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
+Open [Introfolio](http://127.0.0.1:3000). Choose **Get started** to create a local account with an email and a password of at least 12 characters. Returning users can choose **Log in**. Email serves as a local username. The app has no email verification or password reset service. Sessions expire after seven days, and **Log out** revokes the current session.
+
+Each account opens its own application board with Riya’s sample. Choose **Find opportunities** to compare matches, select an existing project and **Save** the pair. On mobile, swipe right to save or left to skip. Undo restores the last reversible choice. A card with subsequent work stays on the board. Choose **Open card** to edit a draft and review the test destination.
 
 To use your own work, choose **Add my résumé** in the workspace selector. Upload a text-based PDF (up to 5 MB and 30 pages), paste text, or fill in the fields. Review each suggested fact and your individual contributions. Set your track, work mode, required location and outreach goal, then choose **Confirm facts and find matches**. Scanned or unreadable files fall back to paste or manual entry. **Edit profile** lets you change or delete your personal workspace.
 
 **Explore founders** and **Listed internships** each show up to three companies. The local matcher gives three points for project/problem overlap, two for a demonstrated skill or one for an interest. It takes the strongest signal and adds one point for related work in the founder’s documented background. Each result shows its supporting facts. Work mode, track, location, freshness and documented pay are independent listing filters. Employer conditions remain visible for review. The matching vocabulary covers selected concepts in this research catalog. Unrecognized terms can yield an empty result.
 
-Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. This is a single-user, loopback-only workspace.
+Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. The server accepts local requests only.
 
 In **Find opportunities**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 10 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
+
+## Existing local boards
+
+New accounts use separate databases in `.runtime/accounts/<id>/`. The local account registry stores salted scrypt password hashes and session digests in `.runtime/accounts.sqlite`. The original board in `.runtime/outreach.sqlite` stays separate. To give one registered account access to that board, the machine owner can stop the server and run `node scripts/legacy-board.js attach ACCOUNT_EMAIL` with the intended account’s email. Restart the server and log in. This switches which board the account opens. Both databases stay in place. Use `detach` in the same command to switch back.
 
 ## Test email
 
 **Optional Gemini drafting.** Set `GEMINI_API_KEY` in the Git-ignored `.env.local` and restart the app. From a saved card, choose **Draft with AI** and inspect the exact fields. Confirming requests a Gemini 3.8 Flash composition. The server validates the cited fields and wording and inserts the confirmed contribution and company fact verbatim. The greeting and signature are added locally. The editor also offers a key-free template. Repeating a request for the same card, model, prompt version and inputs reuses the saved composition. Quotas depend on the API project. Free-tier data terms apply to excerpts shared with Google. [Model pricing](https://ai.google.dev/gemini-api/docs/pricing) · [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) · [Data terms](https://ai.google.dev/gemini-api/terms)
 
-The default mode writes an inspectable `.eml` into `.runtime/mail/`. The detail panel shows the intended founder, actual test recipient, Message-ID and outcome. For an inbox self-test, copy `.env.example` to `.env.local`, set `PROOFR_MAIL_MODE=smtp`, configure your own inbox and SMTP credentials, and restart the app. Use an inbox your SMTP account can send from. Review the displayed destination, send once, and compare the received Message-ID with the history entry. An SMTP acceptance and an observed inbox receipt are separate checks.
+The default mode writes an inspectable `.eml` into the `mail/` folder beside the account’s board database. The detail panel shows the intended founder, actual test recipient, Message-ID and outcome. For an inbox self-test, copy `.env.example` to `.env.local`, set `PROOFR_MAIL_MODE=smtp`, configure your own inbox and SMTP credentials, and restart the app. All local accounts share the configured test destination. Review the displayed destination, send once, and compare the received Message-ID with the history entry. An SMTP acceptance and an observed inbox receipt are separate checks.
 
 If the outcome is unknown, stop the app and inspect the provider log, test inbox or local capture for that exact Message-ID. After confirming acceptance or non-dispatch, run the command below with the recorded attempt ID and evidence. Use `not-dispatched` only with affirmative evidence that dispatch failed. An empty inbox alone leaves the result unknown.
 
 ```sh
-node scripts/reconcile.ts ATTEMPT_ID accepted "provider receipt or capture reference"
+node scripts/reconcile.ts --account ACCOUNT_EMAIL ATTEMPT_ID accepted "provider receipt or capture reference"
 ```
 
 ## Verify the board

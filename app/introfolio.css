@@ -1,0 +1,100 @@
+:root {
+  --pine: #183e36;
+  --cream: #faf8f1;
+  --lime: #ddec96;
+  --folio-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+.welcome, .account-page {background:var(--cream); color:var(--pine); min-height:100vh}
+.public-nav, .board-nav {background:var(--cream); min-height:76px; padding-inline:clamp(20px,5vw,86px)}
+.public-nav {justify-content:space-between}
+.public-nav>div, .wordmark, .ink-link {display:inline-flex; align-items:center}
+.public-nav>div {gap:clamp(12px,2.5vw,34px)}
+.wordmark {gap:9px; color:var(--pine); text-decoration:none; font:700 1.9rem/1 var(--folio-serif); letter-spacing:-.07em}
+.folio-mark {width:27px; height:30px; position:relative; display:inline-block}
+.folio-mark i {position:absolute; width:19px; height:24px; border-radius:3px 8px 3px 3px; background:var(--pine); transform:rotate(-15deg); left:1px; top:4px}
+.folio-mark i+i {background:var(--lime); border:2px solid var(--pine); transform:rotate(9deg); top:1px; left:7px}
+.quiet-link, .ink-link, .follow-through>a {text-decoration:none; font-weight:650}
+.quiet-link:hover, .follow-through>a:hover {text-decoration:underline}
+.ink-link {background:var(--pine); color:white; padding:12px 19px; justify-content:center; gap:18px; border:1px solid var(--pine); border-radius:8px; font-size:.91rem}
+.ink-link:hover {background:#235847}
+.welcome-main {max-width:1480px; padding:0 clamp(20px,5vw,86px) 45px}
+.intro-hero {display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:clamp(28px,4.5vw,82px); padding-block:clamp(38px,5.5vw,94px)}
+.folio-label, .paper-label {font:700 .7rem/1.5 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.13em}
+.intro-copy .folio-label {display:flex; align-items:center; gap:12px; margin:0 0 20px}
+.intro-copy .folio-label::before {content:''; width:28px; height:2px; background:#498866}
+.intro-copy h1 {font:500 clamp(3.25rem,5.6vw,5.8rem)/1.03 var(--folio-serif); letter-spacing:-.05em; margin:0; max-width:14ch; text-wrap:balance}
+.intro-copy h1 em {color:#34765b}
+.lead {font-size:clamp(1rem,1.3vw,1.18rem); line-height:1.6; color:#425c51; max-width:47ch; margin:23px 0 26px}
+.hero-link {padding:14px 22px}
+.entry-note, .account-note {font-size:.82rem; color:#53685b}
+.folio-example {margin:0; background-color:var(--pine); color:white; background-image:radial-gradient(#658377 1px,transparent 1px); background-size:17px 17px; padding:clamp(20px,2.4vw,42px); border-radius:22px; overflow:hidden}
+.folio-example figcaption {display:flex; align-items:center; gap:8px; font-size:.78rem; font-weight:650; margin:0 0 22px; background:var(--pine); width:fit-content; padding:2px 6px}
+.folio-example figcaption span:last-child {font-weight:400; color:#d6e4d8; border-left:1px solid #8ba398; margin-left:4px; padding-left:12px}
+.sample-light {width:8px; height:8px; border-radius:50%; background:var(--lime)}
+.sample-paper {position:relative; background:var(--cream); color:var(--pine); border-radius:12px; padding:clamp(16px,1.6vw,25px); box-shadow:0 5px 15px #102e2a55}
+.project-paper {margin-right:8%; background:#e5ebcf; transform:rotate(-1.2deg)}
+.sample-paper h2, .why-intro h2, .follow-through h2, .auth-card h1 {font-family:var(--folio-serif); font-weight:500; letter-spacing:-.045em}
+.sample-paper h2 {font-size:clamp(1.35rem,2.15vw,2.1rem); margin:7px 0 5px; line-height:1.1}
+.sample-paper p {margin:7px 0 0; line-height:1.45; font-size:.89rem}
+.paper-label {font-size:.65rem; color:#486453}
+.paper-connector {height:30px; margin-left:18%; font:700 29px/1 system-ui; color:var(--lime)}
+.founder-paper {margin-left:7%}
+.founder-line {display:flex; align-items:center; gap:12px; margin:10px 0}
+.founder-line h2, .founder-line p {margin:0}
+.founder-line p {text-wrap:balance}
+.initials, .reason-icon {display:grid; place-items:center; background:var(--lime); color:var(--pine)}
+.initials {width:44px; height:44px; flex:none; border-radius:50%; font:600 1.1rem var(--folio-serif)}
+.paper-foot {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid #d9dfce; padding-top:11px; margin-top:13px; font-size:.74rem}
+.paper-foot>span {border:1px solid #b9c7ab; padding:3px 8px; border-radius:12px; background:#f1f3e8}
+.why-intro {border-top:1px solid #bbc9bc; padding:32px 0 40px}
+.why-intro h2, .follow-through h2 {font-size:clamp(2rem,3.2vw,3.4rem); line-height:1.14; margin:0 0 19px}
+.reasons {display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.reasons article {padding:22px; border:1px solid #cfd6c7; border-radius:14px; background:#fffef8}
+.reason-icon {width:33px; height:33px; border-radius:10px; font:600 1.3rem system-ui}
+.reasons article:nth-child(2) .reason-icon {background:#ffe0b9}
+.reasons article:nth-child(3) .reason-icon {background:#d9e6eb}
+.reasons h3 {font:600 1.26rem var(--folio-serif); margin:16px 0 8px}
+.reasons p, .follow-through p {line-height:1.55; margin:0; color:#465d50}
+.follow-through {background:#e7edd9; border-radius:15px; padding:clamp(22px,3vw,42px); display:flex; align-items:center; justify-content:space-between; gap:24px}
+.follow-through h2 {font-size:clamp(1.7rem,2.5vw,2.5rem); margin-bottom:8px}
+.follow-through p {max-width:68ch}
+.follow-through>a {white-space:nowrap}
+.account-main {max-width:none; min-height:calc(100vh - 76px); padding:clamp(38px,8vh,96px) 18px; background:radial-gradient(#bacbb5 1px,transparent 1px) center/19px 19px,#eaf0df}
+.auth-card {margin:auto; max-width:440px; border:1px solid #b9c9b7; border-top:5px solid var(--pine); background:var(--cream); border-radius:16px; box-shadow:0 16px 45px #213c2720; padding:clamp(24px,3vw,38px)}
+.auth-card h1 {font-size:2.8rem; margin:14px 0 8px; line-height:1.05}
+.auth-card p {line-height:1.5}
+.auth-card form, .auth-card label {display:grid; gap:8px}
+.auth-card form {gap:16px; margin:24px 0 20px}
+.auth-card label {font-weight:600; font-size:.9rem}
+.auth-card input {min-height:44px}
+.auth-card small {margin-top:-11px}
+.auth-card .alternate {border-top:1px solid var(--line); padding-top:16px; margin-bottom:0; font-size:.88rem}
+.account-note {text-align:center; margin:16px auto; background:#eaf0df; width:fit-content; padding:3px 8px}
+.board-main .hero {padding:clamp(20px,3vw,40px); background:linear-gradient(110deg,#183e36,#295642); border-radius:17px; color:var(--cream)}
+.board-main .hero p {color:#e3ecde}
+.board-main .hero .eyebrow {color:var(--lime)}
+.board-main .hero .primary {background:var(--lime); color:var(--pine); border-color:var(--lime)}
+.board-nav .sign-out {background:transparent}
+@media(max-width:830px) {
+  .intro-hero {grid-template-columns:1fr; gap:28px}
+  .intro-copy h1 {max-width:14ch}
+  .folio-example {width:100%; max-width:600px; justify-self:center}
+}
+@media(max-width:650px) {
+  .public-nav {min-height:62px}
+  .reasons {grid-template-columns:1fr}
+  .follow-through {align-items:flex-start; flex-direction:column}
+  .board-nav {padding:12px 16px; flex-wrap:wrap}
+  .board-nav .account {gap:5px; flex-wrap:wrap}
+  .board-nav .account button {padding:7px}
+  .board-main .hero .primary {margin-top:12px}
+  .sample-paper p {font-size:.85rem}
+  .wordmark {font-size:1.65rem}
+  .public-nav .ink-link {gap:7px; padding:9px 12px}
+}
+@media(max-width:360px) {
+  .public-nav {padding-inline:12px}
+  .public-nav .ink-link {padding-inline:9px}
+  .public-nav .ink-link span {display:none}
+  .wordmark {font-size:1.45rem}
+}

@@ -55,7 +55,7 @@ export async function sendTest(db, catalog, input, config, deliver = dispatch,pr
     VALUES (?,?,?,?,?,?,?,'unknown') ON CONFLICT DO NOTHING`).run(key,card.id,hash,config.mode,recipient,card.match.founder,messageId);
   if (!inserted.changes) return;
   const message = { from: recipient, to: recipient, envelope: {from: recipient, to: [recipient]},
-    subject: '[Proofr self-test] ' + card.subject, text: card.body, messageId,
+    subject: '[Introfolio self-test] ' + card.subject, text: card.body, messageId,
     disableFileAccess: true, disableUrlAccess: true };
   let status;
   try {

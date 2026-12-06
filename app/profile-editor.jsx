@@ -4,7 +4,7 @@ import {useState} from 'react';
 const emptyProject=()=>({id:crypto.randomUUID(),name:'',original:'',contribution:''});
 const blank={name:'',education:'',employers:'',skills:'',interests:'',goal:'Discuss relevant work',
   track:'engineering',location:'India',work_mode:'remote',paid_only:false,version:0};
-export default function ProfileEditor({initial,projects,sample,onSave,onDelete,busy}){
+export default function ProfileEditor({accountId,initial,projects,sample,onSave,onDelete,busy}){
   const [form,setForm]=useState(()=>({...blank,...initial,projects:projects?.length?projects:[emptyProject()]}));
   const [text,setText]=useState(''),[notice,setNotice]=useState(''),[reading,setReading]=useState(false);
   const [deleting,setDeleting]=useState(false);
@@ -19,7 +19,8 @@ export default function ProfileEditor({initial,projects,sample,onSave,onDelete,b
         const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
         input={action:'extract',pdf:data.split(',')[1]};
       }
-      const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+      const res=await fetch('/api/board',{method:'POST',headers:{'Content-Type':'application/json','X-Workspace':accountId},body:JSON.stringify(input)});
+      if(res.status===401){window.location.replace('/login');return;}
       const result=await res.json();
       if(!res.ok)throw Error(result.error);
       const facts=result.facts;

@@ -36,6 +36,9 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## 4. Build and test the experience
 
+- [x] Review Introfolio’s landing page at 1360 and 390 pixels, including the sample project, sourced founder match and exploratory status. Follow signup to the application board and verify returning login, invalid passwords and logout across two tabs.
+- [x] Verify signed-out access is blocked, logout revokes the session, a second account has an empty board, and a stale tab cannot write to another account. Test duplicate registration and reversible access to the original board with temporary accounts. Production build and isolated Chromium walkthrough passed on 6 December 2026.
+
 - [x] Open **Find opportunities** from both the board header and the empty shortlist column, then verify the labeled finder and its search flow in the production browser walkthrough.
 
 - [x] Verify catalog cards, founder/project explanations, keyword search before ranking, combined track and status filters, empty results, and saving a match under temporary search preferences. Verified the production desktop walkthrough and the 390-pixel mobile catalog on 6 December 2026.
