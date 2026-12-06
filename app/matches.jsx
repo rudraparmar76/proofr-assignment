@@ -87,19 +87,26 @@ function CatalogCard({
   const isOpen = role.display_status === "Open internship listed";
   return (
     <article className="catalog-card">
-      <header>
-        <span className="company-label">{match.company}</span>
-        <ListingStatus role={role} />
-      </header>
-      <h3>{role.title}</h3>
-      <RoleFacts role={role} />
-      <p>{role.conditions}</p>
-      <div className="profile-comparison">
-        <strong>Your preferences</strong>
-        <p>{profileComparison(role, profile)}</p>
+      <div className="post-top">
+        <div>
+          <h3>{role.title}</h3>
+          <div className="post-sub">
+            <span className="company-label">{match.company}</span>
+            <ListingStatus role={role} />
+          </div>
+        </div>
+        <span className="post-logo" aria-hidden="true">
+          {match.company.slice(0, 1)}
+        </span>
       </div>
-      <TrustCard match={match} />
-      <details>
+      <RoleFacts role={role} />
+      <p className="card-summary">{profileComparison(role, profile)}</p>
+      <details className="card-details">
+        <summary>Company source &amp; verification</summary>
+        {role.conditions && <p className="card-conditions">{role.conditions}</p>}
+        <TrustCard match={match} />
+      </details>
+      <details className="card-details">
         <summary>Founder and project fit · {match.score}/4</summary>
         <Evidence match={match} option={match} project={project} />
       </details>
@@ -455,12 +462,21 @@ export default function Matches({ data, act, busy, openCard, view, setView }) {
                   decide(dx > 0 ? "save" : "skip");
               }}
             >
-              <header className="pick-header">
-                <ListingStatus role={m.role} />
-                <span className="fit-score">Fit {option.score}/4</span>
-              </header>
-              <h3>{m.company}</h3>
-              <p className="pick-subtitle">{m.role?.title || m.theme}</p>
+              <div className="post-top">
+                <div>
+                  <h3>{m.company}</h3>
+                  <div className="post-sub">
+                    <span className="pick-subtitle">
+                      {m.role?.title || m.theme}
+                    </span>
+                    <ListingStatus role={m.role} />
+                    <span className="fit-score">Fit {option.score}/4</span>
+                  </div>
+                </div>
+                <span className="post-logo" aria-hidden="true">
+                  {m.company.slice(0, 1)}
+                </span>
+              </div>
               <Evidence
                 match={m}
                 option={option}
@@ -482,16 +498,22 @@ export default function Matches({ data, act, busy, openCard, view, setView }) {
                   </select>
                 </label>
               </Evidence>
-              {m.role && (
-                <div className="application-route">
-                  <h4>Role requirements</h4>
-                  <RoleFacts role={m.role} />
-                  {option.companyFact !== m.role.conditions && (
-                    <p>{m.role.conditions}</p>
-                  )}
-                </div>
-              )}
-              <TrustCard match={m} />
+              <details className="card-details">
+                <summary>
+                  {m.role
+                    ? "Role requirements & source verification"
+                    : "Source & verification"}
+                </summary>
+                {m.role && (
+                  <div className="application-route">
+                    <RoleFacts role={m.role} />
+                    {option.companyFact !== m.role.conditions && (
+                      <p>{m.role.conditions}</p>
+                    )}
+                  </div>
+                )}
+                <TrustCard match={m} />
+              </details>
               <div className="actions">
                 <button
                   className="primary"

@@ -1,9 +1,9 @@
 :root {
-  --pine: #183e36;
-  --cream: #faf8f1;
-  --lime: #ddec96;
+  --pine: #14110f;
+  --cream: #f8f5f0;
+  --lime: #efeae2;
   --folio-serif:
-    "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    "Instrument Serif", "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
 .welcome,
@@ -39,34 +39,12 @@
   gap: 9px;
   color: var(--pine);
   text-decoration: none;
-  font: 700 1.9rem/1 var(--folio-serif);
-  letter-spacing: -0.07em;
+  font: 600 1.35rem/1 "Inter", system-ui, sans-serif;
+  letter-spacing: -0.03em;
 }
-
-.folio-mark {
-  width: 27px;
-  height: 30px;
-  position: relative;
-  display: inline-block;
-}
-
-.folio-mark i {
-  position: absolute;
-  width: 19px;
-  height: 24px;
-  border-radius: 3px 8px 3px 3px;
-  background: var(--pine);
-  transform: rotate(-15deg);
-  left: 1px;
-  top: 4px;
-}
-
-.folio-mark i + i {
-  background: var(--lime);
-  border: 2px solid var(--pine);
-  transform: rotate(9deg);
-  top: 1px;
-  left: 7px;
+.cairn-mark {
+  flex: none;
+  color: var(--pine);
 }
 
 .quiet-link,
@@ -83,17 +61,20 @@
 
 .ink-link {
   background: var(--pine);
-  color: white;
-  padding: 12px 19px;
+  color: var(--cream);
+  padding: 11px 20px;
   justify-content: center;
-  gap: 18px;
+  gap: 14px;
   border: 1px solid var(--pine);
-  border-radius: 8px;
-  font-size: 0.91rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 6px 18px -8px rgba(0, 0, 0, 0.45);
 }
 
 .ink-link:hover {
-  background: #235847;
+  background: #232523;
+  border-color: #232523;
 }
 
 .welcome-main {
@@ -119,29 +100,33 @@
 }
 
 .intro-copy .folio-label {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin: 0 0 20px;
+  font-family: var(--mono, ui-monospace, monospace);
 }
 
 .intro-copy .folio-label::before {
   content: "";
-  width: 28px;
-  height: 2px;
-  background: #498866;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a67438;
+  box-shadow: 0 0 0 4px rgba(166, 116, 56, 0.16);
 }
 
 .intro-copy h1 {
-  font: 500 clamp(3.25rem, 5.6vw, 5.8rem)/1.03 var(--folio-serif);
-  letter-spacing: -0.05em;
+  font: 400 clamp(3.1rem, 5.4vw, 5.1rem)/1.03 var(--folio-serif);
+  letter-spacing: -0.03em;
   margin: 0;
   max-width: 14ch;
   text-wrap: balance;
 }
 
 .intro-copy h1 em {
-  color: #34765b;
+  color: #2c5282;
+  font-style: normal;
 }
 
 .lead {
@@ -187,8 +172,8 @@
 
 .folio-example figcaption span:last-child {
   font-weight: 400;
-  color: #d6e4d8;
-  border-left: 1px solid #8ba398;
+  color: rgba(248, 245, 240, 0.72);
+  border-left: 1px solid rgba(248, 245, 240, 0.24);
   margin-left: 4px;
   padding-left: 12px;
 }
@@ -197,21 +182,21 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--lime);
+  background: #a67438;
 }
 
 .sample-paper {
   position: relative;
-  background: var(--cream);
+  background: #fff;
   color: var(--pine);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: clamp(16px, 1.6vw, 25px);
-  box-shadow: 0 5px 15px #102e2a55;
+  box-shadow: 0 18px 40px -20px rgba(16, 13, 11, 0.55);
 }
 
 .project-paper {
   margin-right: 8%;
-  background: #e5ebcf;
+  background: #f8f5f0;
   transform: rotate(-1.2deg);
 }
 
@@ -220,8 +205,8 @@
 .follow-through h2,
 .auth-card h1 {
   font-family: var(--folio-serif);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 400;
+  letter-spacing: -0.028em;
 }
 
 .sample-paper h2 {
@@ -238,14 +223,14 @@
 
 .paper-label {
   font-size: 0.65rem;
-  color: #486453;
+  color: #645b53;
 }
 
 .paper-connector {
   height: 30px;
   margin-left: 18%;
   font: 700 29px/1 system-ui;
-  color: var(--lime);
+  color: #f2c8a0;
 }
 
 .founder-paper {
@@ -304,14 +289,14 @@
 }
 
 .why-intro {
-  border-top: 1px solid #bbc9bc;
-  padding: 32px 0 40px;
+  border-top: 1px solid rgba(20, 17, 15, 0.1);
+  padding: 36px 0 44px;
 }
 
 .why-intro h2,
 .follow-through h2 {
-  font-size: clamp(2rem, 3.2vw, 3.4rem);
-  line-height: 1.14;
+  font-size: clamp(2rem, 3.2vw, 3.2rem);
+  line-height: 1.12;
   margin: 0 0 19px;
 }
 
@@ -322,10 +307,10 @@
 }
 
 .reasons article {
-  padding: 22px;
-  border: 1px solid #cfd6c7;
+  padding: 24px;
+  border: 1px solid rgba(20, 17, 15, 0.1);
   border-radius: 14px;
-  background: #fffef8;
+  background: #fff;
 }
 
 .reason-icon {
@@ -344,7 +329,7 @@
 }
 
 .reasons h3 {
-  font: 600 1.26rem var(--folio-serif);
+  font: 400 1.45rem var(--folio-serif);
   margin: 16px 0 8px;
 }
 
@@ -352,56 +337,57 @@
 .follow-through p {
   line-height: 1.55;
   margin: 0;
-  color: #465d50;
+  color: #5c5f5b;
 }
 
 .follow-through {
-  background: #e7edd9;
-  border-radius: 15px;
-  padding: clamp(22px, 3vw, 42px);
+  background: #100d0b;
+  color: #f4efe8;
+  border-radius: 14px;
+  padding: clamp(24px, 3vw, 44px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
 }
-
-.follow-through h2 {
-  font-size: clamp(1.7rem, 2.5vw, 2.5rem);
-  margin-bottom: 8px;
-}
-
 .follow-through p {
+  color: rgba(239, 238, 234, 0.74);
   max-width: 68ch;
 }
-
 .follow-through > a {
   white-space: nowrap;
+  background: #fff;
+  color: #111211;
+  padding: 11px 20px;
+  border-radius: 999px;
+}
+
+.follow-through h2 {
+  font: 400 clamp(1.8rem, 2.6vw, 2.6rem)/1.1 var(--folio-serif);
+  margin-bottom: 8px;
 }
 
 .account-main {
   max-width: none;
   min-height: calc(100vh - 76px);
   padding: clamp(38px, 8vh, 96px) 18px;
-  background:
-    radial-gradient(#bacbb5 1px, transparent 1px) center/19px 19px,
-    #eaf0df;
+  background: #f8f5f0;
 }
 
 .auth-card {
   margin: auto;
   max-width: 440px;
-  border: 1px solid #b9c9b7;
-  border-top: 5px solid var(--pine);
-  background: var(--cream);
-  border-radius: 16px;
-  box-shadow: 0 16px 45px #213c2720;
+  border: 1px solid rgba(17, 18, 17, 0.1);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.22);
   padding: clamp(24px, 3vw, 38px);
 }
 
 .auth-card h1 {
-  font-size: 2.8rem;
+  font: 400 2.6rem/1.05 var(--folio-serif);
+  letter-spacing: -0.025em;
   margin: 14px 0 8px;
-  line-height: 1.05;
 }
 
 .auth-card p {
@@ -442,30 +428,38 @@
 .account-note {
   text-align: center;
   margin: 16px auto;
-  background: #eaf0df;
+  background: #ebebe8;
+  border-radius: 999px;
   width: fit-content;
-  padding: 3px 8px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  color: #5c5f5b;
 }
 
 .board-main .hero {
-  padding: clamp(20px, 3vw, 40px);
-  background: linear-gradient(110deg, #183e36, #295642);
-  border-radius: 17px;
-  color: var(--cream);
+  padding: clamp(22px, 3vw, 40px);
+  background: #100d0b;
+  border-radius: 14px;
+  color: #f4efe8;
 }
 
 .board-main .hero p {
-  color: #e3ecde;
+  color: rgba(239, 238, 234, 0.74);
 }
 
 .board-main .hero .eyebrow {
-  color: var(--lime);
+  color: #efeeea;
 }
 
 .board-main .hero .primary {
-  background: var(--lime);
-  color: var(--pine);
-  border-color: var(--lime);
+  background: #fff;
+  color: #111211;
+  border-color: #fff;
+}
+.board-main .hero .primary:not(:disabled):hover {
+  background: #ebebe8;
+  border-color: #ebebe8;
+  color: #111211;
 }
 
 .board-nav .sign-out {
@@ -483,18 +477,19 @@
 
 .first-board header {
   position: sticky;
-  top: 38px;
+  top: 86px;
   padding-top: 20px;
 }
 
 .first-board header h1 {
-  font: 500 clamp(3rem, 5.5vw, 5.4rem)/1 var(--folio-serif);
-  letter-spacing: -0.05em;
+  font: 400 clamp(2.8rem, 5vw, 4.8rem)/1.02 var(--folio-serif);
+  letter-spacing: -0.03em;
   margin: 20px 0;
 }
 
 .first-board header em {
-  color: #357353;
+  color: #2c5282;
+  font-style: normal;
 }
 
 .first-board header p {
@@ -505,10 +500,9 @@
 .intake-card {
   background: white;
   padding: clamp(18px, 3vw, 38px);
-  border: 1px solid var(--line);
-  border-top: 5px solid var(--pine);
-  border-radius: 16px;
-  box-shadow: 0 10px 32px #2f412610;
+  border: 1px solid rgba(17, 18, 17, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.2);
 }
 
 .intake-card .detail {
@@ -520,17 +514,18 @@
 }
 
 .intake-card input[type="file"] {
-  padding: 18px 10px;
-  border: 1px dashed #85a38c;
-  background: #f3f7ed;
+  padding: 18px 12px;
+  border: 1px dashed rgba(17, 18, 17, 0.24);
+  background: #f7f7f5;
+  border-radius: 10px;
 }
 
 .intake-card input::file-selector-button {
-  background: var(--pine);
-  padding: 10px;
+  background: #111211;
+  padding: 8px 14px;
   border: 0;
-  border-radius: 6px;
-  color: white;
+  border-radius: 999px;
+  color: #f7f7f5;
   cursor: pointer;
 }
 

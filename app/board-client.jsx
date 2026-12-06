@@ -567,6 +567,7 @@ export default function Board({ accountId }) {
 	const [data, setData] = useState(null),
 		[error, setError] = useState(""),
 		[busy, setBusy] = useState(false);
+	const [view, setView] = useState("board");
 	const [panel, setPanel] = useState(""),
 		[filter, setFilter] = useState("All"),
 		[over, setOver] = useState("");
@@ -689,13 +690,44 @@ export default function Board({ accountId }) {
 		<>
 			<nav className="board-nav">
 				<Wordmark />
-				<a className="quiet-link" href="/how-it-works">
-					How it works
-				</a>
+				{profile && (
+					<div className="board-nav-tabs" aria-label="Workspace">
+						<button
+							type="button"
+							aria-current={view === "board" ? "page" : undefined}
+							onClick={() => {
+								setView("board");
+								setPanel("");
+							}}
+						>
+							Board
+						</button>
+						<button
+							type="button"
+							aria-current={view === "opportunities" ? "page" : undefined}
+							onClick={() => {
+								setView("opportunities");
+								setPanel("");
+							}}
+						>
+							Find opportunities
+						</button>
+						<button
+							type="button"
+							aria-current={view === "profile" ? "page" : undefined}
+							onClick={() => {
+								setView("profile");
+								setPanel("");
+							}}
+						>
+							Edit profile
+						</button>
+					</div>
+				)}
 				<span className="account">
-					{profile && (
-						<button onClick={() => setPanel("profile")}>Edit profile</button>
-					)}
+					<a className="quiet-link" href="/how-it-works">
+						How it works
+					</a>
 					<button className="sign-out" onClick={signOut} disabled={busy}>
 						Log out
 					</button>
@@ -727,7 +759,7 @@ export default function Board({ accountId }) {
 					</div>
 				</main>
 			)}
-			{profile && (
+			{profile && view === "board" && (
 				<main className="board-main">
 					<header className="hero">
 						<div>
@@ -742,16 +774,9 @@ export default function Board({ accountId }) {
 										" in conversation · " +
 										data.cards.filter((c) => c.stage === "closed").length +
 										" closed"
-									: "Find your first founder match and save it with a project."}
+									: "Use Find opportunities above to save your first founder match."}
 							</p>
 						</div>
-						<button
-							className="primary add"
-							disabled={busy}
-							onClick={() => setPanel("new")}
-						>
-							Find opportunities
-						</button>
 					</header>
 					{due.length > 0 && (
 						<section className="due-list" aria-label="Follow-ups due">
@@ -837,7 +862,7 @@ export default function Board({ accountId }) {
 											{stage === "shortlist" && filter === "All" ? (
 												<button
 													disabled={!data}
-													onClick={() => setPanel("new")}
+													onClick={() => setView("opportunities")}
 												>
 													Find opportunities
 												</button>
@@ -854,35 +879,60 @@ export default function Board({ accountId }) {
 					</div>
 				</main>
 			)}
-			{panel === "profile" && profile && (
-				<Drawer title="Edit profile" close={() => setPanel("")}>
-					{alert}
-					<ProfileEditor
-						accountId={accountId}
-						initial={profile}
-						projects={data.projects}
-						busy={busy}
-						onSave={(profile) =>
-							act({ action: "confirm", confirmed: true, profile })
-						}
-						onDelete={() => act({ action: "delete", confirmed: true })}
-					/>
-				</Drawer>
+			{profile && view === "profile" && (
+				<main className="board-main workspace-view">
+					<header className="workspace-head">
+						<div>
+							<p className="eyebrow">Profile &amp; résumé</p>
+							<h1>Edit profile</h1>
+						</div>
+						<button type="button" onClick={() => setView("board")}>
+							← Back to board
+						</button>
+					</header>
+					<div className="workspace-card">
+						{alert}
+						<ProfileEditor
+							accountId={accountId}
+							initial={profile}
+							projects={data.projects}
+							busy={busy}
+							onSave={(profile) =>
+								act({ action: "confirm", confirmed: true, profile })
+							}
+							onDelete={() => act({ action: "delete", confirmed: true })}
+						/>
+					</div>
+				</main>
 			)}
-			{panel === "new" && profile && (
-				<Drawer title="Find opportunities" compare close={() => setPanel("")}>
-					{alert}
-					<Matches
-						data={data}
-						act={act}
-						busy={busy}
-						openCard={setPanel}
-						view={searchViews[viewKey] || {}}
-						setView={(view) =>
-							setSearchViews((old) => ({ ...old, [viewKey]: view }))
-						}
-					/>
-				</Drawer>
+			{profile && view === "opportunities" && (
+				<main className="board-main workspace-view">
+					<header className="workspace-head">
+						<div>
+							<p className="eyebrow">Discovery</p>
+							<h1>Find opportunities</h1>
+						</div>
+						<button type="button" onClick={() => setView("board")}>
+							← Back to board
+						</button>
+					</header>
+					<div className="workspace-card">
+						{alert}
+						<Matches
+							data={data}
+							act={act}
+							busy={busy}
+							openCard={(id) => {
+								setView("board");
+								setPanel(id);
+							}}
+							view={searchViews[viewKey] || {}}
+							setView={(next) =>
+								setSearchViews((old) => ({ ...old, [viewKey]: next }))
+							}
+						/>
+					</div>
+				</main>
 			)}
 			{active && (
 				<Drawer title="Application details" close={() => setPanel("")}>
