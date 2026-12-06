@@ -537,6 +537,38 @@
 .cnl-h2--light {
   color: var(--cnl-bg);
 }
+.cnl-walkthrough {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+  text-align: center;
+}
+.cnl-walkthrough-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cnl-walkthrough-sub {
+  margin-top: 14px;
+  max-width: 52ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--cnl-mute);
+}
+.cnl-video-frame {
+  margin-top: 28px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--cnl-line);
+  background: var(--cnl-dark);
+  box-shadow: 0 30px 64px -28px rgba(20, 17, 15, 0.35);
+}
+.cnl-video-frame video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
 .cnl-canvas {
   padding: 20px 0 40px;
 }

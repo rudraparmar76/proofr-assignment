@@ -317,6 +317,14 @@ export default function LandingClient({ signedIn }) {
           </a>
           <a
             className="cnl-link"
+            href="#walkthrough"
+            onPointerEnter={movePill}
+            onClick={(e) => scrollTo("walkthrough", e)}
+          >
+            Walkthrough
+          </a>
+          <a
+            className="cnl-link"
             href="#workflow"
             onPointerEnter={movePill}
             onClick={(e) => scrollTo("workflow", e)}
@@ -385,6 +393,9 @@ export default function LandingClient({ signedIn }) {
           </div>
           <div className="cnl-sheet-links">
             <a href="/how-it-works">How it works</a>
+            <a href="#walkthrough" onClick={(e) => scrollTo("walkthrough", e)}>
+              Walkthrough
+            </a>
             <a href="#workflow" onClick={(e) => scrollTo("workflow", e)}>
               Workflow
             </a>
@@ -439,8 +450,12 @@ export default function LandingClient({ signedIn }) {
             <a className="cnl-pill is-lg" href={entry}>
               {signedIn ? "Open my board" : "Create my board"}
             </a>
-            <a className="cnl-pill is-lg is-light" href="/how-it-works">
-              How it works
+            <a
+              className="cnl-pill is-lg is-light"
+              href="#walkthrough"
+              onClick={(e) => scrollTo("walkthrough", e)}
+            >
+              Watch walkthrough
             </a>
           </div>
         </div>
@@ -524,6 +539,26 @@ export default function LandingClient({ signedIn }) {
             </span>
           ))}
         </h2>
+      </section>
+
+      <section className="cnl-walkthrough" data-sec="walkthrough">
+        <div className="cnl-walkthrough-head cnl-reveal">
+          <p className="cnl-kicker">Product walkthrough</p>
+          <h2 className="cnl-h2">See Introfolio in 78 seconds.</h2>
+          <p className="cnl-walkthrough-sub">
+            From résumé extraction and deterministic founder matching to
+            consent-first Groq drafting and safe .eml self-test exports.
+          </p>
+        </div>
+        <div className="cnl-video-frame cnl-reveal">
+          <video
+            controls
+            preload="metadata"
+            playsInline
+            src="/introfolio-walkthrough.mp4"
+            aria-label="Introfolio product walkthrough video"
+          />
+        </div>
       </section>
 
       <section className="cnl-canvas" data-sec="workflow">
