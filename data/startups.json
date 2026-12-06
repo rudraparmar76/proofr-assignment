@@ -1193,9 +1193,1558 @@
           "opportunity_id": "digital-marketing"
         }
       ]
+    },
+    {
+      "id": "frontpage",
+      "name": "FrontPage",
+      "domain": "front.page",
+      "theme": "Trading communities",
+      "product": "A social network for Indian traders and investors to exchange market ideas.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Trading dashboards and community feeds can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/frontpage",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/frontpage/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "engineering-testing",
+          "url": "https://www.ycombinator.com/companies/frontpage/jobs/0vuyaqX-engineering-intern-testing-automation-development",
+          "locator": "Engineering Intern: Testing, Automation & Development · role details, qualifications and application instructions. Choose “Apply to role” on YC. Sign-in required.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "avijit-sharma",
+          "name": "Avijit Sharma",
+          "role": "Founder and CEO",
+          "background": "Trading, investing and product management.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "engineering-testing",
+          "title": "Engineering Intern: Testing, Automation & Development",
+          "status": "listed",
+          "work_mode": "onsite",
+          "location": "Bengaluru",
+          "conditions": "Paid ₹30,000–50,000/month. Full-time for 4–6 months in HSR Layout. Show shipped software and experience with AI tools. Work covers test automation, Python and backend debugging.",
+          "source": "engineering-testing",
+          "track": "engineering",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/frontpage/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        },
+        {
+          "kind": "application_page",
+          "source": "engineering-testing",
+          "destination": "https://www.ycombinator.com/companies/frontpage/jobs/0vuyaqX-engineering-intern-testing-automation-development",
+          "purpose": "Choose “Apply to role” on YC. Sign-in required.",
+          "founder_id": null,
+          "opportunity_id": "engineering-testing"
+        }
+      ]
+    },
+    {
+      "id": "cityfurnish",
+      "name": "Cityfurnish",
+      "domain": "cityfurnish.com",
+      "theme": "Furniture rental",
+      "product": "A subscription service for renting furniture and appliances in India.",
+      "product_source": "profile",
+      "india_operations": "New Delhi, India",
+      "india_source": "profile",
+      "curation_reason": "Rental inventory and subscription lifecycle projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/cityfurnish",
+          "locator": "Company description, Founders and Location sections. New Delhi location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/cityfurnish/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "founders-office",
+          "url": "https://www.ycombinator.com/companies/cityfurnish/jobs/J8bowpj-founder-s-office-intern",
+          "locator": "Founder’s Office - Intern · role details, qualifications and application instructions. Use the Fabric link under “How to apply” on the listing. YC-only applications are excluded. Final form availability unconfirmed.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "ui-ux",
+          "url": "https://www.ycombinator.com/companies/cityfurnish/jobs/Lv5ZJGE-ui-ux-design-intern",
+          "locator": "UI/UX Design Intern · role details, qualifications and application instructions. Use the Fabric link under “How to apply” on the listing. YC-only applications are excluded. Final form availability unconfirmed.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "analytics",
+          "url": "https://www.ycombinator.com/companies/cityfurnish/jobs/cbwNzey-ai-native-analytics-intern",
+          "locator": "AI-native Analytics Intern · role details, qualifications and application instructions. Use the Fabric link under “How to apply” on the listing. YC-only applications are excluded. Final form availability unconfirmed.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "neerav-jain",
+          "name": "Neerav Jain",
+          "role": "Founder and CEO",
+          "background": "Furniture and appliance rental subscriptions.",
+          "source": "profile"
+        },
+        {
+          "id": "saurabh-gupta",
+          "name": "Saurabh Gupta",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "founders-office",
+          "title": "Founder’s Office - Intern",
+          "status": "listed",
+          "work_mode": "unknown",
+          "location": "Gurugram",
+          "conditions": "Paid ₹15,000–20,000/month. Strategy and operations, 0–2 years. Freshers with strong internship experience may apply. Shortlisted candidates receive an assignment.",
+          "source": "founders-office",
+          "track": "operations",
+          "closes_on": null
+        },
+        {
+          "id": "ui-ux",
+          "title": "UI/UX Design Intern",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "Gurugram / remote, region unspecified",
+          "conditions": "Paid ₹15,000–20,000/month. Current students or recent graduates in design, HCI, computer science or related subjects. Portfolio preferred. User research and usability testing.",
+          "source": "ui-ux",
+          "track": "design",
+          "closes_on": null
+        },
+        {
+          "id": "analytics",
+          "title": "AI-native Analytics Intern",
+          "status": "listed",
+          "work_mode": "unknown",
+          "location": "Gurugram",
+          "conditions": "Paid ₹15,000–20,000/month. Current or recent quantitative degree, SQL, spreadsheets and AI-assisted analysis. Python is a plus.",
+          "source": "analytics",
+          "track": "analytics",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/cityfurnish/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        },
+        {
+          "kind": "application_page",
+          "source": "founders-office",
+          "destination": "https://www.ycombinator.com/companies/cityfurnish/jobs/J8bowpj-founder-s-office-intern",
+          "purpose": "Use the Fabric link under “How to apply” on the listing. YC-only applications are excluded. Final form availability unconfirmed.",
+          "founder_id": null,
+          "opportunity_id": "founders-office"
+        },
+        {
+          "kind": "application_page",
+          "source": "ui-ux",
+          "destination": "https://www.ycombinator.com/companies/cityfurnish/jobs/Lv5ZJGE-ui-ux-design-intern",
+          "purpose": "Use the Fabric link under “How to apply” on the listing. YC-only applications are excluded. Final form availability unconfirmed.",
+          "founder_id": null,
+          "opportunity_id": "ui-ux"
+        },
+        {
+          "kind": "application_page",
+          "source": "analytics",
+          "destination": "https://www.ycombinator.com/companies/cityfurnish/jobs/cbwNzey-ai-native-analytics-intern",
+          "purpose": "Use the Fabric link under “How to apply” on the listing. YC-only applications are excluded. Final form availability unconfirmed.",
+          "founder_id": null,
+          "opportunity_id": "analytics"
+        }
+      ]
+    },
+    {
+      "id": "superkalam",
+      "name": "SuperKalam",
+      "domain": "superkalam.com",
+      "theme": "Education",
+      "product": "An AI tutor for personalised learning and exam preparation.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Study planners, adaptive learning and mobile education apps can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/superkalam",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/superkalam/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "product-design",
+          "url": "https://www.ycombinator.com/companies/superkalam/jobs/MW7xgR6-product-designer-internship",
+          "locator": "Product Designer (Internship) · role details, qualifications and application instructions. Use the application form linked in the role description. Final form availability unconfirmed.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "mobile",
+          "url": "https://www.ycombinator.com/companies/superkalam/jobs/Umo6XZ4-mobile-engineer-react-native-internship",
+          "locator": "Mobile Engineer - React Native (Internship) · role details, qualifications and application instructions. Use the application form linked in the role description. Final form availability unconfirmed.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "growth",
+          "url": "https://www.ycombinator.com/companies/superkalam/jobs/2ue7xrO-growth-marketing-internship-to-ppo-bangalore",
+          "locator": "Growth (& Marketing) - Internship (to PPO) - Bangalore · role details, qualifications and application instructions. Use the mandatory form under “About the interview”. Final form availability unconfirmed.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "vimal-singh-rathore",
+          "name": "Vimal Singh Rathore",
+          "role": "Founder and CEO",
+          "background": "Education products and test preparation.",
+          "source": "profile"
+        },
+        {
+          "id": "aseem-gupta",
+          "name": "Aseem Gupta",
+          "role": "Founder and CTO",
+          "background": "Consumer product engineering and prior work at Razorpay.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "product-design",
+          "title": "Product Designer (Internship)",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "India",
+          "conditions": "Paid ₹25,000–40,000, pay period unspecified. 4–6 months. Product design portfolio or prior design internships required. Try the product before contacting the team.",
+          "source": "product-design",
+          "track": "design",
+          "closes_on": null
+        },
+        {
+          "id": "mobile",
+          "title": "Mobile Engineer - React Native (Internship)",
+          "status": "listed",
+          "work_mode": "remote",
+          "location": "Bengaluru",
+          "conditions": "Paid ₹25,000–35,000/month. Full-time for 6+ months. Bengaluru preferred, remote scope listed as Bengaluru. Requires 4+ months of prior React Native internship experience, production apps, JavaScript or TypeScript and backend APIs.",
+          "source": "mobile",
+          "track": "engineering",
+          "closes_on": null
+        },
+        {
+          "id": "growth",
+          "title": "Growth (& Marketing) - Internship (to PPO) - Bangalore",
+          "status": "listed",
+          "work_mode": "onsite",
+          "location": "Bengaluru",
+          "conditions": "Paid ₹25,000–40,000/month. Full-time for 3–6 months. Final-year students or fresh graduates. Confirm office address because the post names two neighbourhoods.",
+          "source": "growth",
+          "track": "marketing",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/superkalam/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        },
+        {
+          "kind": "application_page",
+          "source": "product-design",
+          "destination": "https://www.ycombinator.com/companies/superkalam/jobs/MW7xgR6-product-designer-internship",
+          "purpose": "Use the application form linked in the role description. Final form availability unconfirmed.",
+          "founder_id": null,
+          "opportunity_id": "product-design"
+        },
+        {
+          "kind": "application_page",
+          "source": "mobile",
+          "destination": "https://www.ycombinator.com/companies/superkalam/jobs/Umo6XZ4-mobile-engineer-react-native-internship",
+          "purpose": "Use the application form linked in the role description. Final form availability unconfirmed.",
+          "founder_id": null,
+          "opportunity_id": "mobile"
+        },
+        {
+          "kind": "application_page",
+          "source": "growth",
+          "destination": "https://www.ycombinator.com/companies/superkalam/jobs/2ue7xrO-growth-marketing-internship-to-ppo-bangalore",
+          "purpose": "Use the mandatory form under “About the interview”. Final form availability unconfirmed.",
+          "founder_id": null,
+          "opportunity_id": "growth"
+        },
+        {
+          "kind": "hiring_email",
+          "source": "mobile",
+          "destination": "join@superkalam.com",
+          "purpose": "For unmatched roles only, explain your interest and include proof of work.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "cashfree-payments",
+      "name": "Cashfree Payments",
+      "domain": "cashfree.com",
+      "theme": "Payments",
+      "product": "APIs and payment services for collecting and disbursing business payments in India.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Payment collection and payout integrations can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/cashfree-payments",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.cashfree.com/careers/",
+          "locator": "Employer careers directory. Check individual postings for eligibility.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "akash-sinha",
+          "name": "Akash Sinha",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "reeju-datta",
+          "name": "Reeju Datta",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.cashfree.com/careers/",
+          "purpose": "Browse the employer’s careers page.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "meesho",
+      "name": "Meesho",
+      "domain": "meesho.com",
+      "theme": "E-commerce",
+      "product": "A marketplace connecting sellers with shoppers through logistics and payment services.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Order tracking, logistics and marketplace projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/meesho",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.meesho.io/jobs",
+          "locator": "Employer careers directory. Check individual postings for eligibility.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "vidit-aatrey",
+          "name": "Vidit Aatrey",
+          "role": "Founder and CEO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "sanjeev-barnwal",
+          "name": "Sanjeev Barnwal",
+          "role": "Founder and CTO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.meesho.io/jobs",
+          "purpose": "Browse the employer’s careers page.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "zepto",
+      "name": "Zepto",
+      "domain": "zeptonow.com",
+      "theme": "Grocery delivery",
+      "product": "Grocery delivery through a network of small urban warehouses.",
+      "product_source": "profile",
+      "india_operations": "Operates grocery warehouses across cities in India.",
+      "india_source": "profile",
+      "curation_reason": "Warehouse inventory and delivery routing projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/zepto",
+          "locator": "Company description, Founders and Location sections. India location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/zepto/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "aadit-palicha",
+          "name": "Aadit Palicha",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "kaivalya-vohra",
+          "name": "Kaivalya Vohra",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/zepto/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "groww",
+      "name": "Groww",
+      "domain": "groww.in",
+      "theme": "Investing",
+      "product": "A platform for stock trading and mutual fund investing in India.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Portfolio trackers and investing education projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/groww",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://groww.in/careers",
+          "locator": "Employer careers directory. Check individual postings for eligibility.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "content",
+          "url": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
+          "locator": "Content - Intern · role details, qualifications and application instructions. Apply using the embedded Greenhouse form.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "lalit-keshre",
+          "name": "Lalit Keshre",
+          "role": "Founder and CEO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "ishan-bansal",
+          "name": "Ishan Bansal",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "harsh-jain",
+          "name": "Harsh Jain",
+          "role": "Founder and COO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "neeraj-singh",
+          "name": "Neeraj Singh",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [
+        {
+          "id": "content",
+          "title": "Content - Intern",
+          "status": "listed",
+          "work_mode": "unknown",
+          "location": "Bengaluru",
+          "conditions": "YouTube content, publishing and SEO. Know two of Tamil, Kannada, Telugu and Malayalam. Pay and duration unspecified.",
+          "source": "content",
+          "track": "marketing",
+          "closes_on": null
+        }
+      ],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://groww.in/careers",
+          "purpose": "Browse the employer’s careers page.",
+          "founder_id": null,
+          "opportunity_id": null
+        },
+        {
+          "kind": "application_page",
+          "source": "content",
+          "destination": "https://job-boards.eu.greenhouse.io/groww/jobs/5049076101",
+          "purpose": "Apply using the embedded Greenhouse form.",
+          "founder_id": null,
+          "opportunity_id": "content"
+        }
+      ]
+    },
+    {
+      "id": "okcredit",
+      "name": "OkCredit",
+      "domain": "okcredit.in",
+      "theme": "Bookkeeping",
+      "product": "Digital bookkeeping for merchants tracking informal credit and collections.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Merchant ledgers and credit tracking apps can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/okcredit",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/okcredit/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "gaurav-kumar",
+          "name": "Gaurav Kumar",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "harsh-pokharna",
+          "name": "Harsh Pokharna",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "aditya-prasad",
+          "name": "Aditya Prasad",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/okcredit/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "salarybox",
+      "name": "SalaryBox",
+      "domain": "salarybox.in",
+      "theme": "Payroll",
+      "product": "Payroll and attendance management for small businesses.",
+      "product_source": "profile",
+      "india_operations": "Gurugram, India",
+      "india_source": "profile",
+      "curation_reason": "Timekeeping and salary calculation projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/salarybox",
+          "locator": "Company description, Founders and Location sections. Gurugram location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://salarybox.in/careers/",
+          "locator": "Employer careers directory. Check individual postings for eligibility.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "nikhil-goel",
+          "name": "Nikhil Goel",
+          "role": "Co-founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "peeyush-goyal",
+          "name": "Peeyush Goyal",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://salarybox.in/careers/",
+          "purpose": "Browse the employer’s careers page.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "bimaplan",
+      "name": "Bimaplan",
+      "domain": "bimaplan.co",
+      "theme": "Insurance",
+      "product": "Affordable insurance access for households with limited financial protection.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Insurance discovery and policy comparison tools can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/bimaplan",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/bimaplan/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "vikul-goyal",
+          "name": "Vikul Goyal",
+          "role": "Founder",
+          "background": "Building an affordable insurance platform.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/bimaplan/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "clickpe",
+      "name": "ClickPe",
+      "domain": "clickpe.ai",
+      "theme": "Lending",
+      "product": "A marketplace for comparing loans, credit cards, savings accounts and bill payments.",
+      "product_source": "about",
+      "india_operations": "Bengaluru and Surat, India",
+      "india_source": "about",
+      "curation_reason": "Loan comparison and credit eligibility projects can be compared with this product.",
+      "research_note": "The YC backend internship names DailyPe in the role text. Withheld pending confirmation of the employer name.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/clickpe",
+          "locator": "Active Founders section lists Shashwat Shrikhande and describes his lending background.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/clickpe/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "about",
+          "url": "https://clickpe.ai/about-us",
+          "locator": "About Us describes financial products and teams in Bangalore and Surat.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "shashwat-shrikhande",
+          "name": "Shashwat Shrikhande",
+          "role": "Founder",
+          "background": "Lending technology and access to credit.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/clickpe/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "adalat-ai",
+      "name": "Adalat AI",
+      "domain": "adalat.ai",
+      "theme": "Legal technology",
+      "product": "AI infrastructure for courts and judicial workflows.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Court document processing and legal workflow projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/adalat-ai",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/adalat-ai/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "utkarsh-saxena",
+          "name": "Utkarsh Saxena",
+          "role": "Founder and CEO",
+          "background": "AI infrastructure for Indian courts.",
+          "source": "profile"
+        },
+        {
+          "id": "arghya-bhattacharya",
+          "name": "Arghya Bhattacharya",
+          "role": "Founder and CTO",
+          "background": "AI infrastructure for Indian courts.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/adalat-ai/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "waybill",
+      "name": "Waybill",
+      "domain": "waybill.to",
+      "theme": "Supply chain",
+      "product": "Hardware procurement, supplier quotes, shipment tracking and inventory management.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Inventory tracking and procurement automation can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/waybill",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/waybill/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "rishi-laddha",
+          "name": "Rishi Laddha",
+          "role": "Founder and CEO",
+          "background": "Operations and supply chain management.",
+          "source": "profile"
+        },
+        {
+          "id": "tushar-goyal",
+          "name": "Tushar Goyal",
+          "role": "Founder and CTO",
+          "background": "Built AI and software at WareIQ.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/waybill/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "result",
+      "name": "Result",
+      "domain": "result.dev",
+      "theme": "Business operations",
+      "product": "A workspace for incorporation, payments, marketing campaigns and support for new businesses.",
+      "product_source": "profile",
+      "india_operations": "Mumbai, India",
+      "india_source": "profile",
+      "curation_reason": "Business registration and campaign automation can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/result",
+          "locator": "Company description, Founders and Location sections. Mumbai location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/result/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "aaryan-kushwah",
+          "name": "Aaryan Kushwah",
+          "role": "Founder and CEO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "savio-martin",
+          "name": "Savio Martin",
+          "role": "Founder and CTO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/result/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "cardboard",
+      "name": "Cardboard",
+      "domain": "cardboard.ai",
+      "theme": "Video editing",
+      "product": "An AI video editor for turning raw footage into clips and product demos.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Video editing workflows and clip selection can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/cardboard",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/cardboard/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "saksham-aggarwal",
+          "name": "Saksham Aggarwal",
+          "role": "Founder and CEO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "ishan-sharma",
+          "name": "Ishan Sharma",
+          "role": "Founder and CTO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/cardboard/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "ramain",
+      "name": "RamAIn",
+      "domain": "ramain.ai",
+      "theme": "Workflow automation",
+      "product": "AI agents that use computers to complete business tasks across systems.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Computer-use agents and workflow automation can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/ramain",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/ramain/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "shourya-vir-jain",
+          "name": "Shourya Vir Jain",
+          "role": "Founder and CEO",
+          "background": "Computer-use agents for enterprise workflows.",
+          "source": "profile"
+        },
+        {
+          "id": "vansh-ramani",
+          "name": "Vansh Ramani",
+          "role": "Founder and CTO",
+          "background": "Computer-use agents for enterprise workflows.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/ramain/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "ressl-ai",
+      "name": "Ressl AI",
+      "domain": "ressl.ai",
+      "theme": "AI evaluation",
+      "product": "Training, benchmarking and deploying autonomous AI agents.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Agent evaluation and benchmark tooling can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/ressl-ai",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/ressl-ai/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "arushi-gandhi",
+          "name": "Arushi Gandhi",
+          "role": "Founder and CEO",
+          "background": "Prior work at Microsoft.",
+          "source": "profile"
+        },
+        {
+          "id": "abhishek-e",
+          "name": "Abhishek E",
+          "role": "Founder and CTO",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/ressl-ai/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "bolna-ai",
+      "name": "Bolna AI",
+      "domain": "bolna.ai",
+      "theme": "Voice AI",
+      "product": "Voice AI infrastructure for automating enterprise phone calls in India.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Voice assistants and call orchestration projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/bolna-ai",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.bolna.ai/careers",
+          "locator": "Employer careers directory. Check individual postings for eligibility.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "maitreya-wagh",
+          "name": "Maitreya Wagh",
+          "role": "Founder and CEO",
+          "background": "Voice AI orchestration.",
+          "source": "profile"
+        },
+        {
+          "id": "prateek-sachan",
+          "name": "Prateek Sachan",
+          "role": "Founder and CTO",
+          "background": "Voice API infrastructure for India.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.bolna.ai/careers",
+          "purpose": "Browse the employer’s careers page.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "optifye-ai",
+      "name": "Optifye.ai",
+      "domain": "optifye.ai",
+      "theme": "Manufacturing",
+      "product": "AI cameras for tracking factory productivity and adherence to standard operating procedures.",
+      "product_source": "profile",
+      "india_operations": "New Delhi, India",
+      "india_source": "profile",
+      "curation_reason": "Factory process analytics and computer vision projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/optifye-ai",
+          "locator": "Company description, Founders and Location sections. New Delhi location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/optifye-ai/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "vivaan-baid",
+          "name": "Vivaan Baid",
+          "role": "Founder and CEO",
+          "background": "Computer science and psychology studies.",
+          "source": "profile"
+        },
+        {
+          "id": "kushal-mohta",
+          "name": "Kushal Mohta",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/optifye-ai/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "paasa",
+      "name": "Paasa",
+      "domain": "paasa.com",
+      "theme": "Investing",
+      "product": "Global stock and ETF investing for people in India.",
+      "product_source": "profile",
+      "india_operations": "Gurugram, India",
+      "india_source": "profile",
+      "curation_reason": "Cross-border investing and portfolio trackers can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/paasa",
+          "locator": "Company description, Founders and Location sections. Gurugram location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/paasa/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "nitish-sahni",
+          "name": "Nitish Sahni",
+          "role": "Founder and CEO",
+          "background": "Fintech products and software engineering at SoFi.",
+          "source": "profile"
+        },
+        {
+          "id": "sparsh-sharma",
+          "name": "Sparsh Sharma",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/paasa/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "rowboat-labs",
+      "name": "Rowboat Labs",
+      "domain": "rowboatlabs.com",
+      "theme": "Knowledge management",
+      "product": "An open-source AI assistant that uses a local knowledge graph for email and meeting preparation.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Knowledge graphs and email productivity projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/rowboat-labs",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/rowboat-labs/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "arjun-maheswaran",
+          "name": "Arjun Maheswaran",
+          "role": "Founder and CEO",
+          "background": "Previously co-founded Agara AI.",
+          "source": "profile"
+        },
+        {
+          "id": "ramnique-singh",
+          "name": "Ramnique Singh",
+          "role": "Co-founder",
+          "background": "LLMs for customer experience.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/rowboat-labs/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "floworks",
+      "name": "Floworks",
+      "domain": "floworks.ai",
+      "theme": "Sales automation",
+      "product": "AI agents for sales and revenue operations.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Sales workflow and lead management projects can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/floworks",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/floworks/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "sarthak-shrivastava",
+          "name": "Sarthak Shrivastava",
+          "role": "Founder",
+          "background": "Experience in e-commerce and logistics.",
+          "source": "profile"
+        },
+        {
+          "id": "sudipta-biswas",
+          "name": "Sudipta Biswas",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/floworks/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "clueso",
+      "name": "Clueso",
+      "domain": "clueso.io",
+      "theme": "Product documentation",
+      "product": "Instructional video creation and documentation for product walkthroughs.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Tutorial authoring and video documentation can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/clueso",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.clueso.io/careers",
+          "locator": "Employer careers directory. Check individual postings for eligibility.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "akash-anand",
+          "name": "Akash Anand",
+          "role": "Co-founder and CEO",
+          "background": "AI video creation for marketing and support.",
+          "source": "profile"
+        },
+        {
+          "id": "neel-balar",
+          "name": "Neel Balar",
+          "role": "Founder",
+          "background": "Only the founding role is documented here.",
+          "source": "profile"
+        },
+        {
+          "id": "prajwal-prakash",
+          "name": "Prajwal Prakash",
+          "role": "Co-founder and CTO",
+          "background": "Previously built a consumer note-taking app.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.clueso.io/careers",
+          "purpose": "Browse the employer’s careers page.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "drdroid",
+      "name": "DrDroid",
+      "domain": "drdroid.io",
+      "theme": "Incident response",
+      "product": "AI agents for infrastructure incident triage and on-call troubleshooting.",
+      "product_source": "profile",
+      "india_operations": "Bengaluru, India",
+      "india_source": "profile",
+      "curation_reason": "Incident triage tools and on-call dashboards can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/drdroid",
+          "locator": "Company description, Founders and Location sections. Bengaluru location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/drdroid/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "siddarth-jain",
+          "name": "Siddarth Jain",
+          "role": "Co-founder and CEO",
+          "background": "Prior data science and investing experience.",
+          "source": "profile"
+        },
+        {
+          "id": "dipesh-mittal",
+          "name": "Dipesh Mittal",
+          "role": "Founder and architect",
+          "background": "Software architecture.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/drdroid/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
+    },
+    {
+      "id": "algotest",
+      "name": "AlgoTest",
+      "domain": "algotest.in",
+      "theme": "Trading",
+      "product": "Algorithmic options trading for retail traders in India.",
+      "product_source": "profile",
+      "india_operations": "Delhi, India",
+      "india_source": "profile",
+      "curation_reason": "Options strategy simulations and trading analytics can be compared with this product.",
+      "research_note": "Company fit is independent of a current listing.",
+      "sources": [
+        {
+          "key": "profile",
+          "url": "https://www.ycombinator.com/companies/algotest",
+          "locator": "Company description, Founders and Location sections. Delhi location and founder roles.",
+          "reviewed_on": "2026-12-06"
+        },
+        {
+          "key": "jobs",
+          "url": "https://www.ycombinator.com/companies/algotest/jobs",
+          "locator": "YC company Jobs tab. The directory can be empty.",
+          "reviewed_on": "2026-12-06"
+        }
+      ],
+      "founders": [
+        {
+          "id": "raghav-malik",
+          "name": "Raghav Malik",
+          "role": "Founder and CEO",
+          "background": "Options market making.",
+          "source": "profile"
+        }
+      ],
+      "opportunities": [],
+      "contact_routes": [
+        {
+          "kind": "careers_page",
+          "source": "jobs",
+          "destination": "https://www.ycombinator.com/companies/algotest/jobs",
+          "purpose": "Check the YC job directory for current postings.",
+          "founder_id": null,
+          "opportunity_id": null
+        }
+      ]
     }
   ],
   "mail_domain_checks": [
+    {
+      "domain": "superkalam.com",
+      "checked_on": "2026-12-06",
+      "method": "Resolve-DnsName -Type MX",
+      "exchanges": ["smtp.google.com"]
+    },
     {
       "domain": "envisstack.com",
       "checked_on": "2026-12-05",

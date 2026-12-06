@@ -1,6 +1,6 @@
 # Startup research catalog
 
-**Snapshot reviewed on 5 December 2026.** This catalog is the public research input to the outreach application. Use the SQLite file read-only. Edit the JSON to add or correct evidence, then rebuild. The seed contains 18 employers with documented India operations and includes both small teams and established startup-origin companies. Curation reasons describe project relevance. The applicant should decide which employers they personally want to work for.
+**Expanded on 6 December 2026. Individual source dates are stored with each claim.** This catalog is the public research input to the outreach application. Use the SQLite file read-only. Edit the JSON to add or correct evidence, then rebuild. The seed contains 43 employers with documented India operations and includes both small teams and established startup-origin companies. Curation reasons describe project relevance. The applicant should decide which employers they personally want to work for.
 
 ## Files and commands
 
@@ -13,15 +13,15 @@
 
 | Item | Observed |
 |---|---:|
-| Companies | 18 |
-| Named founders or documented founding-team members | 31 |
-| Source references with review dates and section notes | 50 |
-| Individual internships or roles with an explicit intern option | 10 |
-| Listed roles / explicitly closed roles | 9 / 1 |
-| Role, company and founder contact routes | 27 |
-| Email domains with a dated positive MX lookup | 8 |
+| Companies | 43 |
+| Named founders or documented founding-team members | 81 |
+| Source references with review dates and section notes | 109 |
+| Individual internships or roles with an explicit intern option | 18 |
+| Listed roles / explicitly closed roles | 17 / 1 |
+| Role, company and founder contact routes | 61 |
+| Email domains with a dated positive MX lookup | 9 |
 
-Founder coverage is mutually exclusive. Of 31 people, **4** have a published individual professional address, **16** have an employer application page or hiring inbox as their best recorded route, and **11** have a directory only. Four direct addresses out of 31 people is **12.9% direct coverage within the accepted sample**. A shared form can serve multiple founders; the form belongs to the employer. This denominator does not include every discovery lead examined. No founder mailbox was probed or emailed. The domain check establishes mail routing only.
+Founder coverage is mutually exclusive. Of 81 people, **4** have a published individual professional address, **25** have an employer application page or hiring inbox as their best recorded route, and **52** have a directory only. Four direct addresses out of 81 people is **4.9% direct coverage within the accepted sample**. A shared form can serve multiple founders; the form belongs to the employer. This denominator does not include every discovery lead examined. No founder mailbox was probed or emailed. The domain check establishes mail routing only.
 
 ## Reading the data
 
@@ -40,7 +40,7 @@ WHERE r.display_status = 'Open internship listed'
   AND r.work_mode = 'remote';
 ```
 
-On the review date this returns Pradrix’s unpaid three-month India internship. Coulomb AI’s listed remote role is in marketing. An EV battery project can establish company fit without establishing a remote engineering opening. [Pradrix role](https://pradrix.com/careers/full-stack-engineer-intern) · [Coulomb role](https://coulomb.ai/JoinUs/MarketingIntern)
+On 6 December this returned Pradrix’s unpaid three-month India internship and SuperKalam’s Bengaluru-scoped React Native internship. The latter requires prior internship experience. Coulomb AI’s listed remote role is in marketing. An EV battery project can establish company fit without establishing a remote engineering opening. [Pradrix role](https://pradrix.com/careers/full-stack-engineer-intern) · [Coulomb role](https://coulomb.ai/JoinUs/MarketingIntern)
 
 ## Research decisions and cases to revisit
 
@@ -57,6 +57,6 @@ The builder checks stable references, unique domains, founder and role associati
 
 ## Expansion priorities and research cost
 
-The next batch should increase the choice of paid remote engineering internships, add smaller teams outside Bengaluru, and cover more sectors such as logistics and education. Investigate current first-party sources for named founder routes without lowering the evidence threshold. Revisit directories that expose only a general careers page. A release with 18 curated companies is a starting sample, not comprehensive coverage of India.
+The next batch should increase the choice of paid remote engineering internships, add smaller teams outside Bengaluru, and cover more sectors such as logistics and education. Investigate current first-party sources for named founder routes without lowering the evidence threshold. Revisit directories that expose only a general careers page. The directory still has limited geographic coverage.
 
-No paid contact provider was purchased for this batch. Human-equivalent sourcing time and total research cost were not metered. For the next batch, log unique founders attempted (including failures), time spent, provider expense and the labor rate assumption. Report projected cost per 1,000 attempted separately from projected cost per 1,000 published direct addresses. Neither cost represents verified mailbox delivery.
+The initial 18-company batch did not capture sourcing time. See the [second batch log](../docs/phase-7.md) for the measured research window, assumptions and limitations.

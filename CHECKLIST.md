@@ -6,24 +6,31 @@ Phase 1 was verified on 5 December 2026 against seed commit `7921cf9`. Checked i
 
 Phase 2 uses the same seed. Local board and email capture verification is recorded below. Personal inbox receipt is pending. [Phase 2 release notes](docs/phase-2.md)
 
+[Phase 7 research log](docs/phase-7.md) covers the 6 December expansion. The checklist below includes historical checks on earlier snapshots.
+
 ## 1. Before research
 
 - [x] Define the India operations criteria and document coverage gaps for the next research batch. [Catalog research decisions](data/README.md)
 - [ ] Record the applicant’s genuine target sectors and reasons for choosing them.
 - [ ] Complete the applicant’s signed-in Mapped walkthrough and record firsthand observations.
-- [ ] Check permitted sources. Open a batch log for sources examined, accepted/held candidates, reasons, time and expenses.
-- [ ] Deduplicate the proposed company against canonical domain and known aliases. Reuse stable IDs for updates.
+- [x] Check permitted sources. Open a batch log for sources examined, accepted/held candidates, reasons, time and expenses.
+- [x] Deduplicate the proposed company against canonical domain and known aliases. Reuse stable IDs for updates.
 
 ## 2. Before admitting a record
 
-- [ ] Locate India operations and a concrete product/use case in a readable source. Save a URL, section note and actual check date.
+- [x] Locate India operations and a concrete product/use case in a readable source. Save a URL, section note and actual check date.
 - [ ] Verify founder identity, title and professional background. A founder of a subsidiary/product is distinct from a founder of the employer.
-- [ ] Inspect the careers index and any individual listing before assigning role, track, mode, deadline, location or eligibility. Check for closure language on a live page.
+- [x] Inspect the careers index and any individual listing before assigning role, track, mode, deadline, location or eligibility. Check for closure language on a live page.
 - [ ] Record the best application channel and its purpose. Tie named founder addresses to the correct individual. Check displayed text against link targets when available. Hold conflicting email addresses.
-- [ ] Follow source restrictions and keep private or inferred contact information out of the published seed. Record syntax and dated domain-level checks separately. Mailbox delivery stays unknown.
+- [x] Follow source restrictions and keep private or inferred contact information out of the published seed. Record syntax and dated domain-level checks separately. Mailbox delivery stays unknown.
 - [ ] Check whether evidence supports each displayed claim independently. Record missing, contradictory and stale findings; avoid filling gaps with guesses.
 
+- [x] Review 50 new founder identities against YC company pages. Show a role alone where the biography is sparse. Withhold one disputed executive title and the ClickPe internship.
+- [ ] Recheck final Fabric and Google form availability before demo. The employer instructions were readable on the listings.
+
 ## 3. Build and refresh the snapshot
+
+- [x] Build and compare the 6 December expansion with the seed and run catalog regression tests. Count 43 companies, 81 founder records, 17 listed roles and one closure.
 
 - [x] On 6 December, recheck the three Phase 3 demo listings and the Coulomb founder profile, rebuild the seed and verify the snapshot. The catalog retains nine listed roles and one explicit closure.
 
@@ -32,7 +39,7 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 - [x] Reconcile `founder_coverage` against all 31 people. Four had a direct address, 16 had a hiring inbox or form, 11 had a directory only and zero were unresolved.
 - [x] Review the demo evidence, verify a repeat build against the seed and confirm that a broken source reference leaves the valid snapshot intact.
 - [x] Publish coverage with denominators and identify the next research batch. [Catalog coverage and gaps](data/README.md)
-- [ ] Estimate cost per 1,000 attempted founders from a metered batch, including unsuccessful attempts. The baseline batch did not capture labor time.
+- [x] Estimate cost per 1,000 attempted founders from a metered batch, including unsuccessful attempts. The baseline batch did not capture labor time.
 
 ## 4. Build and test the experience
 

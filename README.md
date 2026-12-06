@@ -12,7 +12,7 @@ npm run setup
 npm run dev
 ```
 
-Setup reports 18 companies, 31 founder or founding-team records and three sample projects. It creates `.runtime/outreach.sqlite` on first use. Running setup again preserves edits. Windows PowerShell users can use `npm.cmd` if local execution policy blocks `npm.ps1`.
+Setup reports 43 companies, 81 founder or founding-team records and three sample projects. It creates `.runtime/outreach.sqlite` on first use. Running setup again preserves edits. Windows PowerShell users can use `npm.cmd` if local execution policy blocks `npm.ps1`.
 
 Open [Introfolio](http://127.0.0.1:3000). Choose **Get started** to create a local account with an email and a password of at least 12 characters. Returning users can choose **Log in**. Email serves as a local username. The app has no email verification or password reset service. Sessions expire after seven days, and **Log out** revokes the current session.
 
@@ -24,7 +24,7 @@ On your first visit, upload a text-based PDF (up to 5 MB and 30 pages), paste te
 
 Drag a card between columns or choose its **Application stage** in the details panel. **Applied / contacted** and **In conversation** are progress you record yourself. A self-test adds an entry to the card’s test history. Refreshing the page restores both histories. Open a card to set or clear a follow-up date. Due and overdue reminders appear on the board in the current filter, using this computer’s calendar. Closing the card clears its reminder. Reminders are in-app only. The server accepts local requests only.
 
-In **Find opportunities**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 10 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
+In **Find opportunities**, search for a company, founder, role or keyword. Use the inline filters to change your search while keeping your profile defaults. **View all 18 listings** opens the catalog with status, terms, source dates and an explanation of how each role compares with those defaults. Open **Founder and project fit** to inspect the evidence. Saving a recommended role preserves its selected project and the search preferences used to find it.
 
 ## Existing local boards
 
