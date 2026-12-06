@@ -11,7 +11,7 @@
     "test:board": "node --test tests/browser.test.js",
     "start": "next start --hostname 127.0.0.1",
     "setup": "node scripts/setup.ts",
-    "test": "node --test tests/storage.test.ts tests/board.test.js tests/matching.test.js tests/gemini.test.js"
+    "test": "node --test tests/storage.test.ts tests/board.test.js tests/matching.test.js tests/gemini.test.js tests/intake.test.js"
   },
   "dependencies": {
     "next": "^16.5.0",

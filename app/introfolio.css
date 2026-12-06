@@ -87,6 +87,27 @@
 .intake-card input::file-selector-button {background:var(--pine); padding:10px; border:0; border-radius:6px; color:white; cursor:pointer}
 .review-profile,.board-main .hero,.card {overflow-wrap:anywhere}
 .review-profile h3,.review-profile blockquote {margin-block:14px}
+.detail .resume-preview-card {background:var(--cream); border:1px solid #cbd6ca; border-top:4px solid var(--pine); border-radius:12px; padding:18px; margin:20px 0; overflow-wrap:anywhere}
+.resume-preview-top {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.resume-preview-sub {color:#4f6457; font-size:.76rem}
+.resume-preview-head {border-bottom:1px solid #d9dfce; padding-bottom:12px; margin-bottom:12px}
+.resume-preview-head h3 {font:600 1.45rem/1.15 var(--folio-serif); color:var(--pine); margin:0 0 8px}
+.resume-preview-block {padding:10px 0; border-top:1px solid #e4e8dc}
+.resume-preview-block:first-of-type {border-top:0; padding-top:4px}
+.resume-preview-block h4 {font:700 .72rem/1.4 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.09em; color:#355e4a; margin:0 0 6px}
+.detail .resume-line {margin:3px 0; font-size:.87rem; color:var(--ink); line-height:1.45}
+.resume-bullets {margin:5px 0 4px; padding-left:18px; font-size:.86rem; line-height:1.48; color:#2b3b32}
+.resume-bullets li {margin:3px 0}
+.resume-skills {display:grid; gap:7px}
+.resume-skill-row {display:grid; gap:4px}
+.resume-skill-label {font-size:.8rem; color:var(--pine)}
+.resume-skill-tags {display:flex; flex-wrap:wrap; gap:5px}
+.resume-tag {font-size:.74rem; font-weight:550; background:#edf2e6; border:1px solid #cad6be; color:var(--pine); border-radius:5px; padding:2px 7px}
+.resume-project-list {display:grid; gap:10px}
+.resume-project-item {background:#fffef9; border:1px solid #d9e0d3; border-radius:8px; padding:10px 12px; display:grid; gap:6px}
+.resume-project-item strong {font-size:.94rem; color:var(--pine)}
+.resume-preview-foot {border-top:1px solid #d9dfce; margin-top:10px; padding-top:10px}
+.detail .resume-preview-foot p {margin:4px 0 0; font-size:.86rem; color:var(--ink)}
 .sample-project {padding-block:14px; border-top:1px solid var(--line)}
 .sample-project summary {font-weight:600; cursor:pointer}
 .due-list {display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:15px; margin-top:18px; background:#f7ebd1; border-radius:12px}
