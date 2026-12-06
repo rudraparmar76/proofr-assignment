@@ -10,6 +10,9 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 ## Vercel release readiness · 6 December 2026
 
+- [x] Check the production homepage, signup, login and example pages. Signed-out board requests redirect to login and the board API returns 401. At revision `16a78d6`, the video returned HTML because the deployment excluded MP4 files. Allow only the tracked public walkthrough through the MP4 exclusion.
+- [ ] Verify that the deployed walkthrough serves MP4 bytes with seeking enabled after redeployment.
+
 Current runtime uses Supabase, Groq and downloadable email captures. Earlier SQLite, Gemini, SMTP and browser results are historical. Research seed revision `0249890`.
 
 - [x] Run `npm run setup` against the configured Supabase project. Private schema checks returned no rows. Public counts matched the seed with 43 companies, 81 founders, 19 roles, 62 routes, 110 sources and 9 mail domain checks.
