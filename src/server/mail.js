@@ -4,32 +4,14 @@ import { join } from 'node:path';
 import nodemailer from 'nodemailer';
 import { BoardError, cardDetails, digest } from './board.js';
 
-const singleMailbox = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-export function mailConfig(env = process.env) {
-  const mode = env.PROOFR_MAIL_MODE || 'capture';
-  if (mode === 'capture') return { mode, recipient: 'self-test@example.invalid' };
-  const port = Number(env.SMTP_PORT || 465);
-  if (mode !== 'smtp' || !singleMailbox.test(env.PROOFR_TEST_INBOX || '') ||
-      !env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASSWORD || ![465,587].includes(port)) {
-    throw new BoardError('Check the self-test inbox and SMTP settings in .env.local.');
-  }
-  return { mode, recipient: env.PROOFR_TEST_INBOX, transport: {
-    host: env.SMTP_HOST, port, secure: port === 465, requireTLS: true,
-    auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
-    connectionTimeout: 15000, socketTimeout: 30000, greetingTimeout: 15000
-  } };
+export function mailConfig() {
+  return { mode: 'capture', recipient: 'self-test@example.invalid' };
 }
 
 export async function dispatch(config, message, directory = join(process.env.PROOFR_RUNTIME_DIR || '.runtime','mail')) {
-  if (config.mode === 'capture') {
-    const result = await nodemailer.createTransport({streamTransport: true, buffer: true}).sendMail(message);
-    await mkdir(directory, {recursive: true});
-    await writeFile(join(directory, message.messageId.slice(1,-1) + '.eml'), result.message, {flag: 'wx', mode: 0o600});
-    return;
-  }
-  const receipt = await nodemailer.createTransport(config.transport).sendMail(message);
-  if (!receipt.accepted?.includes(config.recipient)) throw new Error('Acceptance unclear.');
+  const result = await nodemailer.createTransport({streamTransport: true, buffer: true}).sendMail(message);
+  await mkdir(directory, {recursive: true});
+  await writeFile(join(directory, message.messageId.slice(1,-1) + '.eml'), result.message, {flag: 'wx', mode: 0o600});
 }
 
 export async function sendTest(db, catalog, input, config, deliver = dispatch,profileId) {

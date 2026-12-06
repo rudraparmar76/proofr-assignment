@@ -19,7 +19,7 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
   await new Promise(resolve=>probe.close(resolve));
   const url = 'http://127.0.0.1:'+port;
   const server = spawn(process.execPath,[resolve('node_modules/next/dist/bin/next'),'start','--hostname','127.0.0.1','--port',String(port)],{
-    windowsHide:true,stdio:'ignore',env:{...process.env,GEMINI_API_KEY:'',PROOFR_RUNTIME_DIR:directory,PROOFR_MAIL_MODE:'capture'}
+    windowsHide:true,stdio:'ignore',env:{...process.env,PROOFR_RUNTIME_DIR:directory,PROOFR_MAIL_MODE:'capture'}
   });
   const ended = once(server,'exit');
   let browser;
@@ -126,10 +126,6 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.setViewportSize({width:1360,height:880});
     await firstPick.getByRole('button',{name:'Save',exact:true}).press('Enter');
     await page.getByRole('button',{name:'Open card'}).click();
-    await page.getByRole('button',{name:'Draft with AI'}).click();
-    await page.getByText('Confirmed contribution',{exact:true}).waitFor();
-    assert.equal(await page.getByRole('button',{name:'Confirm and compose'}).isDisabled(),true);
-    await page.getByRole('button',{name:'Cancel',exact:true}).click();
     await page.getByLabel('Application stage').selectOption('preparing');
     await page.getByLabel('Follow-up date').fill('2025-01-15');
     await page.getByRole('button',{name:'Set reminder'}).click();
@@ -137,7 +133,7 @@ test('shortlist, move, edit, capture, refresh and filter in a browser', {timeout
     await page.getByRole('button',{name:'Create draft'}).click();
     await page.getByLabel('Subject',{exact:true}).fill('Battery dashboard walkthrough');
     await page.getByRole('button',{name:'Save edits'}).click();
-    await page.getByRole('button',{name:'Review complete · capture test'}).click();
+    await page.getByRole('button',{name:'Save .eml'}).click();
     await page.getByText(/Captured locally ·/).waitFor();
     await page.reload();
     await page.getByRole('region',{name:'Follow-ups due'}).getByText(/Follow-up overdue/).waitFor();

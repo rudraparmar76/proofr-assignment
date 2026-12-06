@@ -1,12 +1,13 @@
 import { openCatalog, openRuntime } from '../../../src/server/storage.ts';
-import { BoardError, readBoard, updateBoard } from '../../../src/server/board.js';
+import { BoardError, ownWords, readBoard, updateBoard } from '../../../src/server/board.js';
+import { compose, draftPreview, model } from '../../../src/server/groq.js';
 import { dispatch, mailConfig, sendTest } from '../../../src/server/mail.js';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { currentAccount } from '../../current-account.js';
 import { allowedRequest } from '../../../src/server/local-request.js';
 import {confirmProfile,deletePersonal,personalId} from '../../../src/server/profile.js';
 import {extractFacts,readPdf} from '../../../src/server/intake.js';
-import {compose,draftPreview,ownWords,model} from '../../../src/server/gemini.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,18 @@ async function handle(request) {
     db = openRuntime(account.directory);
     const config = mailConfig();
     const profileId=personalId;
+    if (request.method === 'GET') {
+      const downloadId=new URL(request.url).searchParams.get('download');
+      if (downloadId) {
+        const row=db.prepare(`SELECT d.message_id,a.company_id FROM delivery d JOIN application a ON a.id=d.application_id
+          WHERE d.id=? AND a.profile_id=? AND d.status='captured'`).get(downloadId,profileId);
+        if (!row || !/^<[a-f0-9-]{36}@proofr\.local>$/.test(row.message_id)) throw new BoardError('Saved .eml draft not found.');
+        const eml=await readFile(join(account.directory,'mail',row.message_id.slice(1,-1)+'.eml'));
+        const safeName=String(row.company_id||'outreach').replace(/[^a-z0-9_-]+/gi,'-')+'-draft.eml';
+        return new Response(eml,{status:200,headers:{'Content-Type':'message/rfc822; charset=utf-8',
+          'Content-Disposition':`attachment; filename="${safeName}"`,'Cache-Control':'no-store'}});
+      }
+    }
     let selected;
     if (request.method === 'POST') {
       const input = await request.json();
@@ -44,7 +57,7 @@ async function handle(request) {
       card.aiPreview=draftPreview(card,board.profile);
       card.candidateWritten=ownWords(card.match);
     }
-    return reply({...board,ai:{configured:!!process.env.GEMINI_API_KEY?.trim(),model},mail:{mode:config.mode,recipient:config.recipient},selected});
+    return reply({...board,ai:{configured:!!process.env.GROQ_API_KEY?.trim(),model},mail:{mode:config.mode,recipient:config.recipient},selected});
   } catch (err) {
     if (err instanceof SyntaxError || err instanceof BoardError) return reply({error:err.message},400);
     console.error('Board request failed:',err.name,err.code ?? '');

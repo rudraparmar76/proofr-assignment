@@ -33,10 +33,58 @@ export function cardDetails(db,catalog,id,profileId=sampleId) {
   // Presentation-only source metadata is independent of draft approval.
   const {trust,...draftMatch}=match;
   const evidence=digest(project,draftMatch,p.name,p.goal);
-  return { ...row,match,project,evidence,stale:!!row.body && row.draft_evidence!==evidence,
+  const strategyRow=row.draft_method==='groq'
+    ? db.prepare('SELECT plan FROM composition WHERE application_id=? ORDER BY rowid DESC LIMIT 1').get(id)
+    : null;
+  let strategy=null;
+  if(strategyRow){try{strategy=JSON.parse(strategyRow.plan);}catch{}}
+  return { ...row,match,project,evidence,stale:!!row.body && row.draft_evidence!==evidence,strategy,
     deliveries:db.prepare('SELECT * FROM delivery WHERE application_id=? ORDER BY rowid DESC').all(id),
     moves:db.prepare('SELECT stage,created_at FROM movement WHERE application_id=? ORDER BY id DESC').all(id) };
 }
+export function ownWords(match){
+  return /own (answers|words)|discourages AI-written/i.test([match.route?.purpose,match.role?.conditions].join(' '));
+}
+
+function summarizeContribution(text){
+  const lines=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(l=>l && !/^(?:tools(?: used)?|tech(?:nology)? stack|technologies(?: used)?|frameworks)\s*:/i.test(l));
+  const joined=lines.join(' ').replace(/^[•●▪◦‣\-–—*]\s*/,'').trim();
+  const firstSentence=joined.match(/^.{1,190}?[.!?](?=\s|$)/)?.[0] || joined.slice(0,190);
+  return firstSentence.trim();
+}
+
+function productClause(company,product){
+  const clean=String(product||'').trim().replace(/\.+$/,'');
+  if(!clean)return `${company}'s engineering work`;
+  if(/^(builds|creates|develops|offers|provides|makes|powers|helps|automates|designs|runs|operates|delivers)\b/i.test(clean)){
+    return `${company} ${clean[0].toLowerCase()+clean.slice(1)}`;
+  }
+  return clean;
+}
+
+function composeTemplateDraft(card,profile){
+  const firstName=card.match.founder.split(' ')[0];
+  const company=card.match.company;
+  const project=card.project.name;
+  const shortProject=project.split(':')[0].trim() || project;
+  const contribution=summarizeContribution(card.project.contribution);
+  const role=card.match.role;
+  const ask=profile.goal==='Discuss relevant work'
+    ? (role
+      ? `Are you still reviewing candidates for ${role.title}, or is there a specific problem on the team you're prioritizing right now?`
+      : `Are you currently looking for engineering interns or contributors on what ${company} is building?`)
+    : profile.goal;
+  const subject=role
+    ? `${role.title} — ${shortProject}`
+    : `${shortProject} & ${company}`;
+  const opener=role
+    ? `I noticed ${company} is hiring for ${role.title}${role.conditions ? ` (${role.conditions.replace(/\.+$/,'')})` : ''} while ${productClause(company,card.match.product)}.`
+    : `I’ve been looking at how ${productClause(company,card.match.product)}.`;
+  const proof=`I recently worked on ${project} — ${contribution}`;
+  const body=[`Hi ${firstName},`,opener,proof,ask,profile.name].filter(Boolean).join('\n\n');
+  return {subject:subject.replace(/[\r\n]+/g,' ').slice(0,200),body};
+}
+
 export function readBoard(db,catalog,profileId=sampleId) {
   const profile=getProfile(db,profileId);
   const pool=discoveryPool(db,catalog,profile);
@@ -125,9 +173,7 @@ export function updateBoard(db, catalog, input,profileId=sampleId) {
         db.prepare('UPDATE application SET project_id=?,revision=revision+1 WHERE id=?').run(input.projectId, id);
       } else if (input.action === 'generate') {
         const profile=getProfile(db,profileId);
-        const ask = profile.goal==='Discuss relevant work' ? 'Would you be open to a short conversation about related work on your team?' : profile.goal;
-        const subject = card.project.name + ' | ' + card.match.company;
-        const body = `Hi ${card.match.founder.split(' ')[0]},\n\nI was interested in your team's work: ${card.match.product}\n\nOne project on my résumé is ${card.project.name}. ${card.project.contribution}\n\n${ask}\n\n${profile.name}`;
+        const {subject,body}=composeTemplateDraft(card,profile);
         db.prepare("UPDATE application SET subject=?,body=?,draft_evidence=?,draft_method='template',revision=revision+1 WHERE id=?")
           .run(subject, body, card.evidence, id);
       } else if (input.action === 'edit') {

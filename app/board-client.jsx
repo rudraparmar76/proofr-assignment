@@ -81,17 +81,17 @@ function Details({card,projects,mail,ai,act,busy}) {
     <TrustCard match={m}/>
     <section><h3>Email draft</h3>
       {card.candidateWritten ? <p className="notice">The employer asks for candidate-written application answers. <RouteLink route={m.route}/></p> :
-        <div className="ai-tools"><button disabled={busy || dirty} onClick={()=>setPreview(card.evidence)}>Draft with AI</button>
-          {preview===card.evidence && <section className="ai-preview"><h3>Review what Gemini receives</h3>
-            <p>Google’s {ai.model} can use these excerpts to compose your draft. Free-tier inputs may be used to improve Google products. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Data terms ↗</a></p>
-            <dl>{Object.entries(card.aiPreview).map(([key,value])=><div key={key}><dt>{{project:'Project',contribution:'Confirmed contribution',company:'Company',companyFact:'Company evidence',ask:'Your ask'}[key]}</dt><dd>{value}</dd></div>)}</dl>
+        <div className="ai-tools"><button disabled={busy || dirty} onClick={()=>setPreview(card.evidence)}>Draft with Groq</button>
+          {preview===card.evidence && <section className="ai-preview"><h3>Review what Groq receives</h3>
+            <p>Groq ({ai?.model}) uses only these verified facts to write a 70–120 word personalized email, 3 subject options, and follow-ups.</p>
+            <dl>{Object.entries(card.aiPreview||{}).filter(([,value])=>value).map(([key,value])=><div key={key}><dt>{{recipient:'Recipient',recipientRole:'Recipient role',company:'Company',companyFact:'Company evidence',founderBackground:'Founder background',role:'Target role',requirements:'Company requirements',project:'Project',contribution:'Confirmed contribution',ask:'Goal'}[key]||key}</dt><dd>{value}</dd></div>)}</dl>
             {card.body && <p>The result replaces the current saved draft, including your edits.</p>}
-            {!ai.configured && <p>Set GEMINI_API_KEY in .env.local and restart for live drafting. The local template is available below.</p>}
-            <div className="actions"><button className="primary" disabled={busy || dirty || !ai.configured} onClick={async()=>{
+            {!ai?.configured && <p>Set GROQ_API_KEY in .env.local and restart for Groq drafting. The local template is available below.</p>}
+            <div className="actions"><button className="primary" disabled={busy || dirty || !ai?.configured} onClick={async()=>{
               if(await run('compose',{evidence:preview,consent:true}))setPreview(null);
-            }}>{card.body?'Confirm and replace draft':'Confirm and compose'}</button><button onClick={()=>setPreview(null)}>Cancel</button></div>
+            }}>{card.body?'Confirm and replace draft':'Confirm and draft'}</button><button onClick={()=>setPreview(null)}>Cancel</button></div>
           </section>}</div>}
-      {card.body && <p className="meta">{card.draft_method==='gemini'?'Gemini-assisted draft':'Local draft'} · <a href={m.evidenceUrl||m.source} target="_blank" rel="noreferrer">Company evidence ↗</a></p>}
+      {card.body && <p className="meta">{card.draft_method==='groq'?'Groq-assisted draft':'Local draft'} · <a href={m.evidenceUrl||m.source} target="_blank" rel="noreferrer">Company evidence ↗</a></p>}
       {!card.body ? <button className="primary" disabled={busy} onClick={()=>run('generate')}>Create draft</button> :
         <><label>Subject<input value={subject} maxLength={200} onChange={e=>setSubject(e.target.value)}/></label>
           <label>Message<textarea aria-label="Message" rows="9" value={body} maxLength={10000} onChange={e=>setBody(e.target.value)}/></label>
@@ -103,15 +103,27 @@ function Details({card,projects,mail,ai,act,busy}) {
             const fresh = result?.cards.find(c=>c.id===card.id);
             if (fresh) {setConfirmReplace(false);setSubject(fresh.subject);setBody(fresh.body);}
           }}>Replace draft</button><button onClick={()=>setConfirmReplace(false)}>Keep draft</button></div></div>}
-          <p className="meta">{mail.mode==='capture' ? 'Local capture' : 'Self-test inbox'} · {mail.recipient}</p>
-          <button className="primary" disabled={busy || dirty || card.stale || !m.eligible} onClick={()=>run('send',{evidence:card.evidence,attemptKey:crypto.randomUUID()})}>
-            {mail.mode==='capture'?'Review complete · capture test':'Review complete · send to myself'}</button>
-          {dirty && <p className="meta">Save your edits before the self-test.</p>}
+          <p className="meta">Local .eml export · {mail.recipient}</p>
+          <div className="actions">
+            <button className="primary" disabled={busy || dirty || card.stale || !m.eligible} onClick={()=>run('send',{evidence:card.evidence,attemptKey:crypto.randomUUID()})}>
+              Save .eml</button>
+            {card.deliveries.find(d=>d.status==='captured') && <a className="ink-link" href={`/api/board?download=${encodeURIComponent(card.deliveries.find(d=>d.status==='captured').id)}`} download>Download .eml</a>}
+          </div>
+          {card.strategy && <details><summary>Outreach strategy &amp; follow-ups</summary>
+            {card.strategy.rationale && <p><strong>Personalization rationale:</strong> {card.strategy.rationale}</p>}
+            {card.strategy.subjectOptions?.length>0 && <div><strong>Subject options (click to use):</strong><div className="actions">
+              {card.strategy.subjectOptions.map((opt,i)=><button key={i} type="button" onClick={()=>setSubject(opt)}>{opt}</button>)}
+            </div></div>}
+            {card.strategy.followUp1 && <p><strong>Follow-up 1 (3–5 business days):</strong><br/>{card.strategy.followUp1}</p>}
+            {card.strategy.followUp2 && <p><strong>Final follow-up:</strong><br/>{card.strategy.followUp2}</p>}
+          </details>}
+          {dirty && <p className="meta">Save your edits before exporting the .eml draft.</p>}
         </>}
     </section>
-    <section><h3>Test history</h3>{card.deliveries.length===0 ? <p className="meta">No test sends yet.</p> : card.deliveries.map(d=><details key={d.id}><summary>{statuses[d.status]} · {date(d.created_at)}</summary>
-      <p>Intended for {d.intended_founder}<br/>Test recipient: {d.recipient}<br/>Message-ID: {d.message_id}<br/>Attempt: {d.id}</p>
-      {d.status==='unknown' && <p>Check the receipt or provider log before retrying. See the README for reconciliation.</p>}
+    <section><h3>Export history</h3>{card.deliveries.length===0 ? <p className="meta">No .eml exports yet.</p> : card.deliveries.map(d=><details key={d.id}><summary>{statuses[d.status]} · {date(d.created_at)}</summary>
+      <p>Intended for {d.intended_founder}<br/>Draft recipient: {d.recipient}<br/>Message-ID: {d.message_id}<br/>Attempt: {d.id}</p>
+      {d.status==='captured' && <p><a href={`/api/board?download=${encodeURIComponent(d.id)}`} download>Download .eml file ↗</a></p>}
+      {d.status==='unknown' && <p>Check the export log before retrying. See the README for reconciliation.</p>}
       {d.reconciliation && <p>{d.reconciliation}</p>}</details>)}</section>
     <button className="link" aria-expanded={showHistory} onClick={()=>setShowHistory(!showHistory)}>Stage history ({card.moves.length})</button>
     {showHistory && <ol>{card.moves.map((m,i)=><li key={i}>{lanes[m.stage]} · {date(m.created_at)}</li>)}</ol>}
