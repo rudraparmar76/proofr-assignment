@@ -222,7 +222,19 @@ export default function Board({ accountId }) {
       </nav>
 
       {!panel && alert}
-      {!data && !error && <p role="status">Loading board…</p>}
+      {!data && !error && (
+        <main className="board-loader" role="status" aria-live="polite">
+          <div className="loader-card">
+            <span className="loader-ring" aria-hidden="true" />
+            <p>Loading board…</p>
+          </div>
+          <div className="board-skeleton" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </main>
+      )}
 
       {data && !profile && (
         <main className="first-board">
