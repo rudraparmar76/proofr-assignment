@@ -2,14 +2,41 @@
 
 Introfolio pairs a founder with a project from a student’s résumé. Each match connects a confirmed contribution to a sourced company problem. Students can compare opportunities, change the suggested project and track applications on a Kanban board.
 
+**[Open Introfolio](https://introfolio-assignment.vercel.app/)** · [Watch the 79-second walkthrough](https://introfolio-assignment.vercel.app/introfolio-walkthrough.mp4) · [Read the methodology](docs/methodology.md) · [Methodology Google Doc](https://docs.google.com/document/d/1D642G_J7aTqOW56d91oKpvDmkn1tSL__RXfFhnpFcmk/edit)
+
+## Review the assignment
+
+Start with the [worked example](https://introfolio-assignment.vercel.app/how-it-works). Riya’s battery telemetry project earns three points for the problem Coulomb AI works on and one for its CTO’s battery experience. A search for remote internships open to students in India excludes the company’s battery internship because the posting leaves eligible countries unspecified. The founder remains available for exploratory outreach.
+
+| Reviewer question | Where to look |
+| --- | --- |
+| Where did the data come from? | [Research method and coverage](data/README.md), [source records](data/startups.json) and [batch log](docs/phase-7.md). The snapshot has 43 companies, 81 founders or founding-team members and 19 role records. Four people have a published individual address. |
+| How does a project earn its score? | [Matching rules](src/server/matching.js), [eligibility filters](src/discovery.js) and [worked test cases](tests/matching.test.js). |
+| How does the app keep an email relevant? | [Draft generation](src/server/groq.js) and [card tests](tests/board.test.js). Switching projects preserves edits and blocks export of the stale draft. |
+| What does the email test prove? | [Mail capture](src/server/mail.js) records a reviewed message for download. Inbox delivery remains unverified. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    browser["Student in the browser"] --> app["Next.js on Vercel"]
+    app --> logic["Extract résumé text and score projects"]
+    app <--> db[("Supabase Postgres")]
+    seed["Reviewed research seed"] -->|catalog seeding script| db
+    app -->|approved draft inputs| groq["Groq"]
+    groq -->|draft for review| app
+    app -->|reviewed email file| browser
+```
+
+Supabase holds the research catalog and account-scoped workspaces. The server checks the session and account before accessing private data. The model is used only for drafting. The [schema](supabase/schema.sql) and [methodology](docs/methodology.md) describe the data relationships and trade-offs.
+
 ## Run locally
 
 Use Node.js 24 and the locked npm dependencies. Copy `.env.example` to `.env.local`. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` for an initialized Supabase project. Leave `APP_ORIGIN` empty for local HTTP. Set `GROQ_API_KEY` to enable AI drafting.
 
-For a **new, empty project only**, run [supabase/schema.sql](supabase/schema.sql) once in the Supabase SQL editor, then run `npm run seed:catalog` after installing dependencies. This writes the research catalog. Skip both steps for an existing populated database.
+Install dependencies from the repository root with `npm ci`. For a **new, empty Supabase project**, run [supabase/schema.sql](supabase/schema.sql) once in the SQL editor, then run `npm run seed:catalog`. For an existing populated database, go directly to the read-only setup check.
 
 ```sh
-npm ci
 npm run setup
 npm run dev
 ```

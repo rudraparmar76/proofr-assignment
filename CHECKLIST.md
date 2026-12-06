@@ -8,6 +8,14 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 [Phase 7 research log](docs/phase-7.md) covers the 6 December expansion. The checklist below includes historical checks on earlier snapshots.
 
+## Submission handoff · 6 December 2026
+
+- [x] Put the canonical hosted link, walkthrough, nine-section [methodology](docs/methodology.md), architecture diagram and local setup in the [README](README.md). Check all 19 relative links across those two files.
+- [x] Verify the canonical homepage and example page (200) and the seekable walkthrough (206). In a signed-out browser the older Vercel URL redirected to `introfolio-assignment.vercel.app`. At the final address the board API required login (401) and an empty login form reached input validation (400).
+- [x] Run `npm test` (21 passed), `npm run build`, and `npm run test:production` (one mock-database smoke test passed). Run `python scripts/build_catalog.py --check` and `python -m unittest discover -s tests` (one passed). Seed `0249890` contains 43 companies, 81 people, 19 role records, 110 sources and 62 contact routes.
+- [x] Review tracked paths and scan reachable Git history for common credential formats and sensitive configuration filenames before handoff. The scan reported zero matches. The private form worksheet and local configuration are ignored.
+- [ ] Owner to arrange access before submitting the form. Signed-out checks returned 404 for the private repository and 401 for the Google Doc export. Open the Doc as a signed-out viewer after changing its sharing setting.
+
 ## Vercel release readiness · 6 December 2026
 
 - [x] Add a regression test for the published submission alias. Before the fix, anonymous GET requests to the hosted board API returned a hostname error (403). All 21 Node tests pass with the alias accepted on production and same-origin write checks retained.
@@ -27,7 +35,8 @@ Current runtime uses Supabase, Groq and downloadable email captures. Earlier SQL
 ## 1. Before research
 
 - [x] Define the India operations criteria and document coverage gaps for the next research batch. [Catalog research decisions](data/README.md)
-- [ ] Record the applicant’s genuine target sectors and reasons for choosing them.
+- [x] Record Khatabook as the applicant’s personal company choice in the methodology and explain the engineering criteria used for the wider shortlist.
+- [ ] Record additional personal target-sector preferences if supplied by the applicant.
 - [ ] Complete the applicant’s signed-in Mapped walkthrough and record firsthand observations.
 - [x] Check permitted sources. Open a batch log for sources examined, accepted/held candidates, reasons, time and expenses.
 - [x] Deduplicate the proposed company against canonical domain and known aliases. Reuse stable IDs for updates.
