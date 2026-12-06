@@ -1,46 +1,39 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Surfaces */
-  --bg-canvas: #0c0e10;
-  --bg-surface: #131619;
-  --bg-elevated: #191d21;
-  --bg-inset: #0f1214;
-  --bg-hover: #20252a;
+  --surface-canvas: #f8f5f0;
+  --surface-card: #ffffff;
+  --surface-subtle: #efeae2;
+  --surface-dark: #100d0b;
 
   /* Ink */
-  --ink-primary: #f1f3f5;
-  --ink-secondary: #a8b2ba;
-  --ink-muted: #76828b;
+  --ink-primary: #14110f;
+  --ink-muted: #645b53;
+  --ink-faint: #8d837a;
+  --ink-on-dark: #f4efe8;
 
-  /* Brand Accent */
-  --accent: #3b9c79;
-  --accent-hover: #49b38c;
-  --accent-ink: #071610;
-  --accent-soft: #132820;
-
-  /* Semantic Status */
-  --status-open-bg: #122820;
-  --status-open-ink: #6ee7b7;
-  --status-info-bg: #132230;
-  --status-info-ink: #7dd3fc;
-  --status-warn-bg: #292112;
-  --status-warn-ink: #fcd34d;
-  --status-danger-bg: #2c1517;
-  --status-danger-ink: #fca5a5;
-  --status-closed-bg: #1c2024;
-  --status-closed-ink: #9ca3af;
+  /* Accents */
+  --accent-warm: #a67438;
+  --accent-warm-soft: rgba(166, 116, 56, 0.16);
+  --accent-link: #2c5282;
+  --accent-link-soft: rgba(44, 82, 130, 0.08);
 
   /* Borders */
-  --border: #252a2f;
-  --border-strong: #343b42;
+  --border-hairline: rgba(20, 17, 15, 0.1);
+  --border-strong: rgba(20, 17, 15, 0.18);
 
   /* Typography */
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --font-serif:
+    "Instrument Serif", "Newsreader", "Iowan Old Style", "Palatino Linotype",
+    Palatino, Georgia, serif;
+  --font-sans:
+    "Inter", "Inter Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  /* Spacing */
+  /* Spacing & Radii */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -49,12 +42,27 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
 
-  /* Elevation (reserved for slide-over sheets) */
-  --shadow-sheet: -8px 0 32px rgba(0, 0, 0, 0.55);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Semantic aliases for workspace stylesheets */
+  --paper: var(--surface-canvas);
+  --ink: var(--ink-primary);
+  --muted: var(--ink-muted);
+  --faint: var(--ink-faint);
+  --line: var(--border-hairline);
+  --soft: var(--surface-subtle);
+  --green: var(--ink-primary);
+  --accent: var(--accent-warm);
+  --agent: var(--accent-link);
+  --serif: var(--font-serif);
+  --mono: var(--font-mono);
+  --pine: var(--ink-primary);
+  --cream: var(--surface-canvas);
+  --lime: var(--surface-subtle);
+  --folio-serif: var(--font-serif);
 }
-

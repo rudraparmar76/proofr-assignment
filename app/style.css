@@ -1,25 +1,5 @@
 :root {
-  color-scheme: light;
-  --ink: #14110f;
-  --muted: #645b53;
-  --faint: #8d837a;
-  --paper: #f8f5f0;
-  --line: rgba(20, 17, 15, 0.1);
-  --soft: #efeae2;
-  --green: #14110f;
-  --accent: #a67438;
-  --agent: #2c5282;
-  --serif: "Instrument Serif", "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  font-family:
-    "Inter",
-    "Inter Variable",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;

@@ -1,11 +1,3 @@
-:root {
-  --pine: #14110f;
-  --cream: #f8f5f0;
-  --lime: #efeae2;
-  --folio-serif:
-    "Instrument Serif", "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-}
-
 .welcome,
 .account-page {
   background: var(--cream);

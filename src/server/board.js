@@ -231,239 +231,251 @@ export async function readBoard(db, catalog, profileId = sampleId) {
   };
 }
 
-export async function updateBoard(db, catalog, input, profileId = sampleId) {
-  let id = input.id;
-  if (input.action === "undo") {
-    const { data: review } = await db.sb
-      .from("match_review")
-      .select("*")
-      .eq("id", input.reviewId)
-      .eq("account_id", db.accountId)
-      .eq("profile_id", profileId)
-      .maybeSingle();
+async function undoReviewAction(db, catalog, input, profileId) {
+  const { data: review } = await db.sb
+    .from("match_review")
+    .select("*")
+    .eq("id", input.reviewId)
+    .eq("account_id", db.accountId)
+    .eq("profile_id", profileId)
+    .maybeSingle();
+  requireThat(
+    review,
+    "This decision has already changed. Refresh the matches.",
+  );
+  if (review.application_id) {
+    const card = await cardDetails(db, catalog, review.application_id, profileId);
     requireThat(
-      review,
-      "This decision has already changed. Refresh the matches.",
+      card.revision === 1 && !card.body && !card.deliveries.length,
+      "This card already has work on it. Open it on the board.",
     );
-    if (review.application_id) {
-      const card = await cardDetails(
-        db,
-        catalog,
-        review.application_id,
-        profileId,
-      );
-      requireThat(
-        card.revision === 1 && !card.body && !card.deliveries.length,
-        "This card already has work on it. Open it on the board.",
-      );
-      await db.sb.from("movement").delete().eq("application_id", card.id);
-      await db.sb.from("application").delete().eq("id", card.id);
-    } else {
-      await db.sb.from("match_review").delete().eq("id", review.id);
-    }
-  } else if (["add", "save", "skip"].includes(input.action)) {
-    const profile = await getProfile(db, profileId);
-    const defaults = filtersFor(profile);
-    const filters = { ...defaults };
-    if (input.filters) {
-      for (const key of Object.keys(anyFilters)) {
-        const value = input.filters[key];
-        requireThat(
-          typeof value === "string" && value.length <= 200,
-          "Choose valid search filters.",
-        );
-        filters[key] = value;
-      }
-    }
-    const pool = await discoveryPool(db, catalog, profile);
-    const results = await recommendations(
-      db,
-      catalog,
-      profile,
-      filters,
-      pool,
-    );
-    const pair =
-      [...results.listed, ...results.explore].find(
-        (m) =>
-          m.companyId === input.companyId &&
-          (input.founderId === undefined || m.founderId === input.founderId) &&
-          (input.roleId === undefined || m.roleId === input.roleId),
-      ) ||
-      (input.action !== "skip" && input.roleId
-        ? pool.catalog.find(
-            (m) =>
-              m.companyId === input.companyId &&
-              (input.founderId === undefined ||
-                m.founderId === input.founderId) &&
-              m.roleId === input.roleId &&
-              m.role?.display_status === "Open internship listed",
-          )
-        : null);
-    requireThat(pair, "Refresh your recommendations before saving.");
-    const projectId = input.projectId ?? pair.projectId;
-    requireThat(
-      pair.options.some((o) => o.projectId === projectId),
-      "Choose a confirmed project.",
-    );
+    await db.sb.from("movement").delete().eq("application_id", card.id);
+    await db.sb.from("application").delete().eq("id", card.id);
+  } else {
+    await db.sb.from("match_review").delete().eq("id", review.id);
+  }
+  return input.id;
+}
 
-    const { data: existing } = await db.sb
-      .from("application")
-      .select("id,project_id,revision")
+async function applyMatchDecision(db, catalog, input, profileId) {
+  const profile = await getProfile(db, profileId);
+  const defaults = filtersFor(profile);
+  const filters = { ...defaults };
+  if (input.filters) {
+    for (const key of Object.keys(anyFilters)) {
+      const value = input.filters[key];
+      requireThat(
+        typeof value === "string" && value.length <= 200,
+        "Choose valid search filters.",
+      );
+      filters[key] = value;
+    }
+  }
+  const pool = await discoveryPool(db, catalog, profile);
+  const results = await recommendations(db, catalog, profile, filters, pool);
+  const matchesTarget = (m) =>
+    m.companyId === input.companyId &&
+    (input.founderId === undefined || m.founderId === input.founderId) &&
+    (input.roleId === undefined || m.roleId === input.roleId);
+  const pair =
+    [...results.listed, ...results.explore].find(matchesTarget) ||
+    (input.action !== "skip" && input.roleId
+      ? pool.catalog.find(
+          (m) =>
+            matchesTarget(m) &&
+            m.role?.display_status === "Open internship listed",
+        )
+      : null);
+  requireThat(pair, "Refresh your recommendations before saving.");
+  const projectId = input.projectId ?? pair.projectId;
+  requireThat(
+    pair.options.some((o) => o.projectId === projectId),
+    "Choose a confirmed project.",
+  );
+
+  const { data: existing } = await db.sb
+    .from("application")
+    .select("id,project_id,revision")
+    .eq("account_id", db.accountId)
+    .eq("profile_id", profileId)
+    .eq("company_id", pair.companyId)
+    .eq("founder_id", pair.founderId)
+    .eq("role_id", pair.roleId)
+    .maybeSingle();
+
+  const id = existing?.id ?? randomUUID();
+  if (input.action === "save" || input.action === "skip") {
+    requireThat(!existing, "This opportunity is already on your board.");
+    const { data: reviewed } = await db.sb
+      .from("match_review")
+      .select("id")
       .eq("account_id", db.accountId)
       .eq("profile_id", profileId)
       .eq("company_id", pair.companyId)
       .eq("founder_id", pair.founderId)
       .eq("role_id", pair.roleId)
       .maybeSingle();
+    requireThat(!reviewed, "This match already has a review decision.");
+  }
 
-    id = existing?.id ?? randomUUID();
-    if (input.action === "save" || input.action === "skip") {
-      requireThat(!existing, "This opportunity is already on your board.");
-      const { data: reviewed } = await db.sb
-        .from("match_review")
-        .select("id")
-        .eq("account_id", db.accountId)
-        .eq("profile_id", profileId)
-        .eq("company_id", pair.companyId)
-        .eq("founder_id", pair.founderId)
-        .eq("role_id", pair.roleId)
-        .maybeSingle();
-      requireThat(!reviewed, "This match already has a review decision.");
+  if (!existing && input.action !== "skip") {
+    const overrides = {};
+    if (pair.roleId) {
+      for (const key of ["track", "work_mode", "location"])
+        if (filters[key] !== defaults[key]) overrides[key] = filters[key];
+      if (filters.pay !== defaults.pay)
+        overrides.paid_only = Number(filters.pay === "paid");
     }
+    const { error: insErr } = await db.sb.from("application").insert({
+      id,
+      account_id: db.accountId,
+      profile_id: profileId,
+      project_id: projectId,
+      company_id: pair.companyId,
+      founder_id: pair.founderId,
+      role_id: pair.roleId,
+      search_preferences: overrides,
+    });
+    if (insErr) throw new BoardError(insErr.message);
+    await db.sb
+      .from("movement")
+      .insert({ application_id: id, stage: "shortlist" });
+  } else if (existing && input.projectId && existing.project_id !== projectId) {
+    await db.sb
+      .from("application")
+      .update({ project_id: projectId, revision: existing.revision + 1 })
+      .eq("id", id);
+  }
 
-    if (!existing && input.action !== "skip") {
-      const overrides = {};
-      if (pair.roleId) {
-        for (const key of ["track", "work_mode", "location"])
-          if (filters[key] !== defaults[key]) overrides[key] = filters[key];
-        if (filters.pay !== defaults.pay)
-          overrides.paid_only = Number(filters.pay === "paid");
-      }
-      const { error: insErr } = await db.sb.from("application").insert({
-        id,
-        account_id: db.accountId,
-        profile_id: profileId,
-        project_id: projectId,
-        company_id: pair.companyId,
-        founder_id: pair.founderId,
-        role_id: pair.roleId,
-        search_preferences: overrides,
-      });
-      if (insErr) throw new BoardError(insErr.message);
-      await db.sb
-        .from("movement")
-        .insert({ application_id: id, stage: "shortlist" });
-    } else if (existing && input.projectId && existing.project_id !== projectId) {
-      await db.sb
-        .from("application")
-        .update({ project_id: projectId, revision: existing.revision + 1 })
-        .eq("id", id);
-    }
-
-    if (input.action === "save" || input.action === "skip") {
-      await db.sb.from("match_review").insert({
-        id: randomUUID(),
-        account_id: db.accountId,
-        profile_id: profileId,
-        company_id: pair.companyId,
-        founder_id: pair.founderId,
-        role_id: pair.roleId,
-        application_id: input.action === "save" ? id : null,
-      });
-    }
-  } else {
-    const card = await cardDetails(db, catalog, id, profileId);
-    requireThat(
-      input.revision === card.revision,
-      "This card changed. Reopen it to use the latest version.",
-    );
-    if (input.action === "move") {
-      requireThat(stages.includes(input.stage), "Unknown board stage.");
-      if (card.stage !== input.stage) {
-        await db.sb
-          .from("application")
-          .update({
-            stage: input.stage,
-            follow_up: input.stage === "closed" ? null : card.follow_up,
-            revision: card.revision + 1,
-          })
-          .eq("id", id);
-        await db.sb
-          .from("movement")
-          .insert({ application_id: id, stage: input.stage });
-      }
-    } else if (input.action === "remind") {
-      const date = input.date;
-      requireThat(
-        card.stage !== "closed",
-        "Reopen this card before scheduling a follow-up.",
-      );
-      requireThat(
-        date === null ||
-          (typeof date === "string" &&
-            /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-            Number.isFinite(Date.parse(date)) &&
-            new Date(date).toISOString().slice(0, 10) === date),
-        "Choose a valid follow-up date.",
-      );
-      await db.sb
-        .from("application")
-        .update({ follow_up: date, revision: card.revision + 1 })
-        .eq("id", id);
-    } else if (input.action === "project") {
-      const { data: proj } = await db.sb
-        .from("project")
-        .select("id")
-        .eq("account_id", db.accountId)
-        .eq("profile_id", profileId)
-        .eq("id", input.projectId)
-        .maybeSingle();
-      requireThat(proj, "Unknown project.");
-      await db.sb
-        .from("application")
-        .update({ project_id: input.projectId, revision: card.revision + 1 })
-        .eq("id", id);
-    } else if (input.action === "generate") {
-      const profile = await getProfile(db, profileId);
-      const { subject, body } = composeTemplateDraft(card, profile);
-      await db.sb
-        .from("application")
-        .update({
-          subject,
-          body,
-          draft_evidence: card.evidence,
-          draft_method: "template",
-          revision: card.revision + 1,
-        })
-        .eq("id", id);
-    } else if (input.action === "edit") {
-      requireThat(
-        card.body && !card.stale,
-        "Regenerate the draft using the current evidence first.",
-      );
-      requireThat(
-        typeof input.subject === "string" &&
-          input.subject.trim() &&
-          input.subject.length <= 200 &&
-          !/[\r\n]/.test(input.subject),
-        "Enter a single-line subject of up to 200 characters.",
-      );
-      requireThat(
-        typeof input.body === "string" &&
-          input.body.trim() &&
-          input.body.length <= 10000,
-        "Enter a message of up to 10,000 characters.",
-      );
-      await db.sb
-        .from("application")
-        .update({
-          subject: input.subject.trim(),
-          body: input.body.trim(),
-          revision: card.revision + 1,
-        })
-        .eq("id", id);
-    } else throw new BoardError("Unknown board action.");
+  if (input.action === "save" || input.action === "skip") {
+    await db.sb.from("match_review").insert({
+      id: randomUUID(),
+      account_id: db.accountId,
+      profile_id: profileId,
+      company_id: pair.companyId,
+      founder_id: pair.founderId,
+      role_id: pair.roleId,
+      application_id: input.action === "save" ? id : null,
+    });
   }
   return id;
+}
+
+async function applyCardMutation(db, catalog, input, profileId) {
+  const id = input.id;
+  const card = await cardDetails(db, catalog, id, profileId);
+  requireThat(
+    input.revision === card.revision,
+    "This card changed. Reopen it to use the latest version.",
+  );
+
+  if (input.action === "move") {
+    requireThat(stages.includes(input.stage), "Unknown board stage.");
+    if (card.stage !== input.stage) {
+      await db.sb
+        .from("application")
+        .update({
+          stage: input.stage,
+          follow_up: input.stage === "closed" ? null : card.follow_up,
+          revision: card.revision + 1,
+        })
+        .eq("id", id);
+      await db.sb
+        .from("movement")
+        .insert({ application_id: id, stage: input.stage });
+    }
+    return id;
+  }
+
+  if (input.action === "remind") {
+    const date = input.date;
+    requireThat(
+      card.stage !== "closed",
+      "Reopen this card before scheduling a follow-up.",
+    );
+    requireThat(
+      date === null ||
+        (typeof date === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          Number.isFinite(Date.parse(date)) &&
+          new Date(date).toISOString().slice(0, 10) === date),
+      "Choose a valid follow-up date.",
+    );
+    await db.sb
+      .from("application")
+      .update({ follow_up: date, revision: card.revision + 1 })
+      .eq("id", id);
+    return id;
+  }
+
+  if (input.action === "project") {
+    const { data: proj } = await db.sb
+      .from("project")
+      .select("id")
+      .eq("account_id", db.accountId)
+      .eq("profile_id", profileId)
+      .eq("id", input.projectId)
+      .maybeSingle();
+    requireThat(proj, "Unknown project.");
+    await db.sb
+      .from("application")
+      .update({ project_id: input.projectId, revision: card.revision + 1 })
+      .eq("id", id);
+    return id;
+  }
+
+  if (input.action === "generate") {
+    const profile = await getProfile(db, profileId);
+    const { subject, body } = composeTemplateDraft(card, profile);
+    await db.sb
+      .from("application")
+      .update({
+        subject,
+        body,
+        draft_evidence: card.evidence,
+        draft_method: "template",
+        revision: card.revision + 1,
+      })
+      .eq("id", id);
+    return id;
+  }
+
+  if (input.action === "edit") {
+    requireThat(
+      card.body && !card.stale,
+      "Regenerate the draft using the current evidence first.",
+    );
+    requireThat(
+      typeof input.subject === "string" &&
+        input.subject.trim() &&
+        input.subject.length <= 200 &&
+        !/[\r\n]/.test(input.subject),
+      "Enter a single-line subject of up to 200 characters.",
+    );
+    requireThat(
+      typeof input.body === "string" &&
+        input.body.trim() &&
+        input.body.length <= 10000,
+      "Enter a message of up to 10,000 characters.",
+    );
+    await db.sb
+      .from("application")
+      .update({
+        subject: input.subject.trim(),
+        body: input.body.trim(),
+        revision: card.revision + 1,
+      })
+      .eq("id", id);
+    return id;
+  }
+
+  throw new BoardError("Unknown board action.");
+}
+
+export async function updateBoard(db, catalog, input, profileId = sampleId) {
+  if (input.action === "undo") return undoReviewAction(db, catalog, input, profileId);
+  if (["add", "save", "skip"].includes(input.action)) {
+    return applyMatchDecision(db, catalog, input, profileId);
+  }
+  return applyCardMutation(db, catalog, input, profileId);
 }
