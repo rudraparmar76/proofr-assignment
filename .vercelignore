@@ -1,0 +1,9 @@
+.env*
+.runtime/
+private/
+*.eml
+*.pdf
+*.docx
+*.mp4
+*.sqlite*
+*.log

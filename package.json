@@ -9,9 +9,11 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build --webpack",
     "test:board": "node --test tests/browser.test.js",
+    "test:production": "node --test tests/production.test.js",
     "start": "next start --hostname 127.0.0.1",
-    "setup": "node scripts/setup.ts",
-    "test": "node --test tests/storage.test.ts tests/board.test.js tests/matching.test.js tests/intake.test.js tests/groq.test.js"
+    "setup": "node --env-file-if-exists=.env.local scripts/setup.ts",
+    "seed:catalog": "node --env-file-if-exists=.env.local scripts/seed_supabase.mjs",
+    "test": "node --test tests/storage.test.ts tests/board.test.js tests/matching.test.js tests/intake.test.js tests/groq.test.js tests/deployment.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

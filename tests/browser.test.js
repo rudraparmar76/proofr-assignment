@@ -14,6 +14,10 @@ test(
   "shortlist, move, edit, capture, refresh and filter in a browser",
   { timeout: 120000 },
   async () => {
+    assert.ok(
+      process.env.TEST_SUPABASE_URL && process.env.TEST_SUPABASE_SECRET_KEY,
+      "Use a disposable test Supabase project. The legacy browser suite writes test accounts.",
+    );
     const directory = await mkdtemp(join(tmpdir(), "proofr-e2e-"));
     const probe = createServer();
     probe.listen(0, "127.0.0.1");
@@ -36,6 +40,9 @@ test(
         stdio: "ignore",
         env: {
           ...process.env,
+          SUPABASE_URL: process.env.TEST_SUPABASE_URL,
+          SUPABASE_SECRET_KEY: process.env.TEST_SUPABASE_SECRET_KEY,
+          GROQ_API_KEY: "",
           PROOFR_RUNTIME_DIR: directory,
           PROOFR_MAIL_MODE: "capture",
         },

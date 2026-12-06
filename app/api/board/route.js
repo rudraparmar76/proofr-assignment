@@ -24,7 +24,7 @@ const reply = (data, status = 200) =>
 async function handle(request) {
   if (!allowedRequest(request)) {
     return reply(
-      { error: "Open the application on localhost to use this board." },
+      { error: "Open Introfolio at its configured address and try again." },
       403,
     );
   }
@@ -37,7 +37,6 @@ async function handle(request) {
       request.headers.get("x-workspace") !== account.id
     )
       return reply({ error: "Your account changed. Reopen the board." }, 401);
-    catalog = await openCatalog();
     db = openRuntime(account.id);
     const config = mailConfig();
     const profileId = personalId;
@@ -75,9 +74,9 @@ async function handle(request) {
         });
       }
     }
-    let selected;
+    let selected, input;
     if (request.method === "POST") {
-      const input = await request.json();
+      input = await request.json();
       if (!input || typeof input !== "object")
         throw new BoardError("Invalid action.");
       if (input.action === "extract")
@@ -86,6 +85,9 @@ async function handle(request) {
             ? await readPdf(input.pdf)
             : extractFacts(input.text),
         });
+    }
+    catalog = await openCatalog();
+    if (input) {
       if (input.action === "confirm")
         await confirmProfile(db, profileId, input);
       else if (
@@ -100,12 +102,13 @@ async function handle(request) {
         await sendTest(db, catalog, input, config, dispatch, profileId);
       else selected = await updateBoard(db, catalog, input, profileId);
     }
-    const { data: hasProfile } = await db.sb
+    const { data: hasProfile, error: profileError } = await db.sb
       .from("profile")
       .select("id")
       .eq("account_id", account.id)
       .eq("id", personalId)
       .maybeSingle();
+    if (profileError) throw profileError;
     if (!hasProfile)
       return reply({
         profile: null,
@@ -128,7 +131,7 @@ async function handle(request) {
     if (err instanceof SyntaxError || err instanceof BoardError)
       return reply({ error: err.message }, 400);
     console.error("Board request failed:", err.name, err.code ?? "");
-    return reply({ error: "Could not open or update the local board." }, 500);
+    return reply({ error: "Could not open or update the board." }, 500);
   } finally {
     db?.close();
     catalog?.close();

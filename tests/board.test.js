@@ -39,6 +39,20 @@ async function fixture() {
   return { db, catalog, card, act, input };
 }
 
+test("another account cannot open, move or capture a known private card", async () => {
+  const { db, catalog, card, input } = await fixture();
+  const original = await card();
+  const other = { ...db, accountId: randomUUID() };
+  await seedSample(other, sample);
+  await assert.rejects(cardDetails(other, catalog, original.id), /Application not found/);
+  await assert.rejects(updateBoard(other, catalog, {
+    action: "move", id: original.id, revision: original.revision, stage: "closed",
+  }), /Application not found/);
+  await assert.rejects(sendTest(other, catalog, await input(), mailConfig(), dispatch), /Application not found/);
+  assert.equal((await card()).stage, original.stage);
+  assert.equal(db.tables.delivery.length, 0);
+});
+
 test("manual moves persist, repeated saves deduplicate, stale revisions reject", async () => {
   const { db, catalog, card, act } = await fixture();
   const initial = await card();

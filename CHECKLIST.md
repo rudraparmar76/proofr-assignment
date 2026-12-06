@@ -8,6 +8,17 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 
 [Phase 7 research log](docs/phase-7.md) covers the 6 December expansion. The checklist below includes historical checks on earlier snapshots.
 
+## Vercel release readiness · 6 December 2026
+
+Current runtime uses Supabase, Groq and downloadable email captures. Earlier SQLite, Gemini, SMTP and browser results are historical. Research seed revision `0249890`.
+
+- [x] Run `npm run setup` against the configured Supabase project. Private schema checks returned no rows. Public counts matched the seed with 43 companies, 81 founders, 19 roles, 62 routes, 110 sources and 9 mail domain checks.
+- [x] Run `npm test` (20 passed), including simulated cross-account card access, host and origin restrictions and the 3 MB PDF upload limit.
+- [x] Run `npm run build` and `npm run test:production`. Verify signup, secure session cookies, cross-origin rejection, account checks and logout using the built app with a simulated Vercel host and database.
+- [ ] Configure Vercel production variables, deploy and verify the actual HTTPS domain with two synthetic accounts. Check login, profile isolation, card and download access, logout, refresh and redeploy persistence.
+- [ ] Port the legacy browser assertions to an isolated Supabase test project and rerun the complete desktop and mobile workflow.
+- [ ] Verify the current draft preview discloses Groq processing and expose a key-free draft option when the provider is unavailable.
+
 ## 1. Before research
 
 - [x] Define the India operations criteria and document coverage gaps for the next research batch. [Catalog research decisions](data/README.md)
@@ -68,7 +79,7 @@ Phase 2 uses the same seed. Local board and email capture verification is record
 - [x] Choose a different existing résumé project and verify that the saved card and draft use the chosen contribution.
 - [x] Verify three-column comparison at desktop width, left/right swipe and tap Undo at mobile width, keyboard Skip/Save/Undo, and opening the saved Kanban card. Tested in Chromium on 6 December 2026.
 - [x] Verify current evidence and consent before Gemini composition, cache reuse, rejection of unsupported claims and citations, and preservation of edits during a simulated quota failure or project change. Verify the key-free template and browser preview.
-- [ ] Verify a live Gemini response with the applicant's configured API project. Local adapter tests use a simulated response.
+- [ ] Verify a live Groq response with synthetic facts after consent. Adapter tests use simulated responses.
 - [x] Persist the selected founder and project, manual Kanban moves and local self-test attempts in the private store. Reopening the store restores the stage and movement history.
 - [x] In a browser, add an exploratory opportunity, change its stage using the selector and drag-and-drop, save an edited draft, capture one test and refresh. Verify the saved stage, subject and test history. Check filtering and horizontal layout at mobile width.
 - [x] Test fixed envelope and message recipients, rejected recipient overrides, concurrent sends, retry after rejection and duplicate suppression after an ambiguous result. Inspect a locally captured email.

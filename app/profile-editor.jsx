@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { pdfBytes, pdfSizeMessage } from "../src/pdf-limit.js";
 
 const emptyProject = () => ({
   id: crypto.randomUUID(),
@@ -242,8 +243,7 @@ export default function ProfileEditor({
     try {
       let input = { action: "extract", text };
       if (file) {
-        if (file.size > 5 * 1024 * 1024)
-          throw Error("Choose a PDF of up to 5 MB or paste its text.");
+        if (file.size > pdfBytes) throw Error(pdfSizeMessage);
         const data = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
@@ -325,11 +325,12 @@ export default function ProfileEditor({
       <h2>Your résumé</h2>
       <section>
         <p>
-          PDF and pasted text are processed on this computer. Only confirmed
-          facts are saved.
+          Introfolio sends your PDF or pasted text to its server for extraction.
+          Your original upload isn’t saved. The profile facts you confirm are
+          stored in Supabase.
         </p>
         <label>
-          Text-based PDF
+          Text-based PDF (up to 3 MB, 30 pages)
           <input
             type="file"
             accept="application/pdf,.pdf"
@@ -534,7 +535,7 @@ export default function ProfileEditor({
           {deleting ? (
             <>
               <p>
-                Delete this profile, its board, drafts, history and local email
+                Delete this profile, its board, drafts, history and saved email
                 captures?
               </p>
               <button onClick={onDelete}>Confirm deletion</button>{" "}

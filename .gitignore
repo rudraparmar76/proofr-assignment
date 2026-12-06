@@ -5,6 +5,7 @@
 private/
 node_modules/
 .next/
+.vercel/
 __pycache__/
 *.pyc
 *.sqlite-journal

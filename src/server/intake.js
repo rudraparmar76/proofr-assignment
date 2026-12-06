@@ -1,4 +1,5 @@
 import { BoardError } from "./profile.js";
+import { pdfBytes, pdfSizeMessage } from "../pdf-limit.js";
 
 const sections = new Map();
 for (const [field, labels] of Object.entries({
@@ -323,14 +324,14 @@ function pageLines(items) {
 }
 
 export async function readPdf(encoded) {
-  if (typeof encoded !== "string" || encoded.length > 7_000_000)
-    throw new BoardError("Choose a PDF of up to 5 MB or paste its text.");
+  if (typeof encoded !== "string" || encoded.length > 4 * Math.ceil(pdfBytes / 3))
+    throw new BoardError(pdfSizeMessage);
   let pdf;
   try {
     const { getDocumentProxy } = await import("unpdf");
     const buffer = Buffer.from(encoded, "base64");
     if (
-      buffer.length > 5 * 1024 * 1024 ||
+      buffer.length > pdfBytes ||
       !buffer.subarray(0, 1024).includes("%PDF-")
     )
       throw Error();
