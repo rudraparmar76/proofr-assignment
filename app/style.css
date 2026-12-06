@@ -825,3 +825,84 @@ dialog.compare {
   margin: 5px 0;
   font-weight: 650;
 }
+.strategy-panel {
+  margin-top: 10px;
+}
+.strategy-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.strategy-tab {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.strategy-tab.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.strategy-list {
+  display: grid;
+  gap: 7px;
+}
+.strategy-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.strategy-option small {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.strategy-option[aria-pressed="true"] {
+  background: #edf4ef;
+  border-color: var(--green);
+}
+.strategy-option[aria-pressed="true"] small {
+  color: var(--green);
+}
+.strategy-card {
+  background: #f5f6f2;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 11px;
+}
+.strategy-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.strategy-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.strategy-card-head strong {
+  font-size: 0.76rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.strategy-copy {
+  padding: 3px 9px;
+  font-size: 0.74rem;
+}

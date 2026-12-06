@@ -90,7 +90,7 @@ export default async function Home() {
             </article>
             <article>
               <span className="reason-icon" aria-hidden="true">
-                ⌁
+                ?
               </span>
               <h3>Why this project?</h3>
               <p>
